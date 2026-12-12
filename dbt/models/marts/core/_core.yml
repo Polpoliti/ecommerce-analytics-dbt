@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order. `is_valid` excludes canceled and unavailable orders;
+      revenue metrics in the analytics layer use valid orders only.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        description: The person who placed the order (Olist issues a new customer_id per order).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_unique_id}
+      - name: purchased_at
+        data_tests: [not_null]
+      - name: items_value
+        description: Sum of item prices, excluding freight.
+        data_tests: [non_negative]
+      - name: review_score
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 5}
+      - name: delivery_days
+        description: Calendar days from purchase to delivery.
+        data_tests: [non_negative]
+
+  - name: fct_order_items
+    description: One row per item in an order.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [order_id, order_item_id]}
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_products'), field: product_id}
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_sellers'), field: seller_id}
+      - name: price
+        data_tests: [not_null, non_negative]
+
+  - name: dim_customers
+    description: One row per person, located by their first order.
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+      - name: valid_orders
+        data_tests: [non_negative]
+
+  - name: dim_products
+    description: One row per product with lifetime sales.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: dim_sellers
+    description: One row per seller with lifetime sales and delivery performance.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: late_share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
