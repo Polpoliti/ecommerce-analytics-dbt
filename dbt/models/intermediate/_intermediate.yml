@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_order_items_summary
+    description: Items rolled up to one row per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: item_count
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 1, max_value: 100}
+
+  - name: int_order_payments_summary
+    description: Payments rolled up to one row per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: payment_total
+        data_tests: [non_negative]
+
+  - name: int_orders_enriched
+    description: Orders with customer, basket, payment, review and delivery performance.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
