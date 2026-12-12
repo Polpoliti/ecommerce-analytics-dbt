@@ -5,7 +5,7 @@ a tested dbt star schema, analyses of growth, delivery, retention and revenue, a
 A/B test module.
 
 **[Live dashboard](https://ecommerce-analytics-pol.streamlit.app/)** ·
-**dbt docs and lineage graph:** being published to GitHub Pages.
+**[dbt docs and lineage graph](https://polpoliti.github.io/ecommerce-analytics-dbt/)**
 
 ![Dashboard: executive summary](docs/dashboard_summary.png)
 
