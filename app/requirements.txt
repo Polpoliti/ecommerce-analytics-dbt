@@ -1,0 +1,7 @@
+# Runtime dependencies of the dashboard only. Streamlit Community Cloud reads this
+# file because it sits next to the entrypoint. The full locked environment
+# (dbt, DuckDB, statistics) is in pyproject.toml / uv.lock.
+pandas==3.1.2
+plotly==7.2.0
+pyarrow==26.0.1
+streamlit==1.68.0
