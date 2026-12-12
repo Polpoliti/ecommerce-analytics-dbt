@@ -1,0 +1,62 @@
+{
+  "groups": {
+    "control": "gate_30",
+    "treatment": "gate_40",
+    "n_control": 44700,
+    "n_treatment": 45489
+  },
+  "srm": {
+    "p_value": 0.008607987810836262,
+    "alpha": 0.01,
+    "flagged": true
+  },
+  "tests": [
+    {
+      "metric": "retention_7",
+      "rate_control": 0.19020134228187918,
+      "rate_treatment": 0.18200004396667327,
+      "diff": -0.008201298315205913,
+      "ci_low": -0.013281552418885545,
+      "ci_high": -0.0031210442115262808,
+      "relative_lift": -0.043119034896460164,
+      "p_value": 0.001554249975614329
+    },
+    {
+      "metric": "retention_1",
+      "rate_control": 0.4481879194630872,
+      "rate_treatment": 0.44228274967574577,
+      "diff": -0.005905169787341458,
+      "ci_low": -0.012392439449445217,
+      "ci_high": 0.0005820998747623016,
+      "relative_lift": -0.01317565585974659,
+      "p_value": 0.07440965529691913
+    }
+  ],
+  "game_rounds": {
+    "median_control": 17.0,
+    "median_treatment": 16.0,
+    "mean_control": 52.45626398210291,
+    "mean_treatment": 51.29877552814966,
+    "mann_whitney_p": 0.05020880772044255
+  },
+  "holm_adjusted_p": {
+    "retention_7": 0.004662749926842987,
+    "retention_1": 0.1004176154408851,
+    "sum_gamerounds": 0.1004176154408851
+  },
+  "bootstrap_retention_7_ci": [
+    -0.013317660136435375,
+    -0.0031505081765471764
+  ],
+  "power": {
+    "mde_retention_7_at_80pct_power": 0.0072997855483804275,
+    "n_per_group_for_1pt_drop": 23685,
+    "n_per_group_for_half_pt_drop": 95734
+  },
+  "peeking_false_positive_rate": {
+    "1": 0.048,
+    "5": 0.1455,
+    "10": 0.186,
+    "20": 0.233
+  }
+}
