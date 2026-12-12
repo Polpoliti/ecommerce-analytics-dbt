@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Data and build outputs (rebuilt by `make data` / `make build`)
+data/raw/*
+!data/raw/.gitkeep
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+reports/*.parquet
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
+.ipynb_checkpoints/
