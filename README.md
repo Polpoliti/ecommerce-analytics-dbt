@@ -7,7 +7,7 @@ A/B test module.
 **Live dashboard:** being deployed; the link will be added here. ·
 **dbt docs and lineage graph:** being published to GitHub Pages.
 
-![Dashboard: delivery and reviews](docs/dashboard_delivery.png)
+![Dashboard: executive summary](docs/dashboard_summary.png)
 
 ---
 
@@ -30,6 +30,8 @@ findings and what to do about them:
 | 4-7 days late | 1.8% | 2.10 | 67.7% |
 | 8-14 days late | 1.5% | 1.67 | 80.2% |
 | 15+ days late | 1.4% | 1.72 | 78.3% |
+
+![Delivery and reviews](docs/dashboard_delivery.png)
 
 Only **6.7% of orders arrive late, but they produce 33% of all 1-2 star reviews.** Late
 deliveries are concentrated in a few states: Rio de Janeiro (12.1% late) and Bahia (12.2%)
@@ -60,7 +62,7 @@ beauty (+211% YoY) and watches & gifts (+243%); "cool stuff" barely grew (+9%).
 
 ![Revenue drivers](docs/dashboard_revenue.png)
 
-**Recommendation:** Run a key-account programme for the top ~120 sellers (losing a few would
+**Recommendation:** Run a key-account programme for the top ~130 sellers (losing a few would
 show up in total revenue), and grow the long tail with better seller onboarding. Outside
 São Paulo, freight is a larger share of the order (for example 38.5% in BA vs. 25.1% in SP),
 which is a likely brake on demand there.
