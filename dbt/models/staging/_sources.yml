@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: olist
+    description: >
+      Raw CSV files of the Olist Brazilian E-Commerce public dataset
+      (about 100k orders, 2016-09 to 2018-10), read directly by DuckDB.
+    meta:
+      external_location: "read_csv('{{ env_var('OLIST_RAW_DIR', '../data/raw') }}/{name}.csv', header = true, auto_detect = true)"
+    tables:
+      - name: olist_orders_dataset
+        description: One row per order, with status and lifecycle timestamps.
+      - name: olist_customers_dataset
+        description: One row per order-customer. customer_unique_id identifies the person.
+      - name: olist_order_items_dataset
+        description: One row per item in an order, with seller, price and freight.
+      - name: olist_order_payments_dataset
+        description: One row per payment instalment method used for an order.
+      - name: olist_order_reviews_dataset
+        description: Customer reviews (1-5 stars) sent after delivery.
+      - name: olist_products_dataset
+        description: Product catalogue with Portuguese category names and dimensions.
+      - name: olist_sellers_dataset
+        description: Marketplace sellers and their location.
+      - name: olist_geolocation_dataset
+        description: Coordinates per zip code prefix (many rows per prefix).
+      - name: product_category_name_translation
+        description: Portuguese to English category names.
+
+  - name: experiments
+    meta:
+      external_location: "read_csv('{{ env_var('OLIST_RAW_DIR', '../data/raw') }}/{name}.csv', header = true, auto_detect = true)"
+    tables:
+      - name: cookie_cats
+        description: Mobile game A/B test (gate at level 30 vs 40), one row per player.

@@ -26,3 +26,6 @@ models:
         +schema: core
       analytics:
         +schema: analytics
+
+flags:
+  send_anonymous_usage_stats: false
