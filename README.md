@@ -4,8 +4,8 @@ An analytics-engineering project on 100k real orders from Olist, a Brazilian mar
 a tested dbt star schema, analyses of growth, delivery, retention and revenue, and a rigorous
 A/B test module.
 
-**[Live dashboard](https://olist-ecommerce-analytics.streamlit.app/)** ·
-**[dbt docs and lineage graph](https://polpoliti.github.io/ecommerce-analytics-dbt/)**
+**Live dashboard:** being deployed; the link will be added here. ·
+**dbt docs and lineage graph:** being published to GitHub Pages.
 
 ![Dashboard: delivery and reviews](docs/dashboard_delivery.png)
 
