@@ -21,7 +21,9 @@ OUT_DIR = ROOT / "app" / "data"
 
 QUERIES = {
     "monthly_kpis": "select * from analytics.mart_monthly_kpis order by purchase_month",
-    "cohort_retention": "select * from analytics.mart_cohort_retention",
+    "cohort_retention": """
+        select * from analytics.mart_cohort_retention order by cohort_month, months_since_first
+    """,
     "delivery_reviews": "select * from analytics.mart_delivery_reviews order by delay_bucket",
     "category_revenue": "select * from analytics.mart_category_revenue order by revenue desc",
     "state_performance": "select * from analytics.mart_state_performance order by revenue desc",
@@ -50,7 +52,9 @@ def export(warehouse: Path = WAREHOUSE, out_dir: Path = OUT_DIR) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(warehouse), read_only=True) as con:
         for name, sql in QUERIES.items():
-            df = con.sql(sql).df()
+            # Rounding removes last-digit float noise from parallel aggregation, so
+            # re-running the export on the same data gives byte-identical files.
+            df = con.sql(sql).df().round(6)
             df.to_parquet(out_dir / f"{name}.parquet", index=False)
             logger.info("%-22s %6d rows", name, len(df))
 

@@ -36,7 +36,8 @@ def test_shares_sum_to_one():
         ("delivery_reviews", "order_share"),
         ("rfm_segments", "customer_share"),
     ]:
-        assert load(name)[col].sum() == pytest.approx(1.0), name
+        # Exports are rounded to 6 decimals, so allow a little rounding error.
+        assert load(name)[col].sum() == pytest.approx(1.0, abs=1e-4), name
 
 
 def test_cohort_retention_starts_at_one_and_stays_in_range():
@@ -56,5 +57,5 @@ def test_exports_match_the_warehouse():
     with duckdb.connect(str(WAREHOUSE), read_only=True) as con:
         for name, sql in QUERIES.items():
             pd.testing.assert_frame_equal(
-                load(name), con.sql(sql).df(), check_dtype=False, obj=name
+                load(name), con.sql(sql).df().round(6), check_dtype=False, obj=name
             )

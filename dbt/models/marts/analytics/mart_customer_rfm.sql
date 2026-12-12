@@ -1,6 +1,7 @@
 -- Grain: one row per customer with an RFM segment, scored as of the day after
 -- the analysis window. Frequency is scored as 1 vs 2+ orders because 97% of
 -- customers buy only once, so quintiles of frequency would be meaningless.
+-- customer_unique_id breaks ties so the scores are the same on every run.
 with base as (
     select
         customer_unique_id,
@@ -16,9 +17,9 @@ with base as (
 scored as (
     select
         *,
-        6 - ntile(5) over (order by recency_days) as r_score,
+        6 - ntile(5) over (order by recency_days, customer_unique_id) as r_score,
         case when frequency >= 2 then 2 else 1 end as f_score,
-        ntile(5) over (order by monetary) as m_score
+        ntile(5) over (order by monetary, customer_unique_id) as m_score
     from base
 )
 
