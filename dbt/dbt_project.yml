@@ -11,6 +11,10 @@ clean-targets: ["target", "logs"]
 
 vars:
   raw_dir: "{{ env_var('OLIST_RAW_DIR', '../data/raw') }}"
+  # Months with full order volume. Sep-Dec 2016 and Sep-Oct 2018 hold a few
+  # hundred orders in total and would distort monthly trends.
+  analysis_start: "2017-01-01"
+  analysis_end: "2018-08-31"
 
 models:
   olist:

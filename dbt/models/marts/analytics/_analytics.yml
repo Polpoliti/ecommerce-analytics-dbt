@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: mart_monthly_kpis
+    description: Monthly orders, customers, revenue, AOV, review score and late share.
+    columns:
+      - name: purchase_month
+        data_tests: [unique, not_null]
+      - name: late_share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: mart_cohort_retention
+    description: Share of each first-purchase cohort that buys again N months later.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [cohort_month, months_since_first]}
+    columns:
+      - name: retention_rate
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: mart_customer_rfm
+    description: RFM scores and segment per customer.
+    columns:
+      - name: customer_unique_id
+        data_tests: [unique, not_null]
+      - name: r_score
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 5}
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Loyal, active', 'Loyal, lapsing', 'New, high value',
+                         'New, low value', 'Lapsed, high value', 'Lapsed, low value']
+
+  - name: mart_delivery_reviews
+    description: Review score by how early or late the order arrived against the promised date.
+    columns:
+      - name: delay_bucket
+        data_tests: [unique, not_null]
+      - name: avg_review_score
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 5}
+
+  - name: mart_category_revenue
+    description: Revenue, share and year-over-year growth by product category.
+    columns:
+      - name: category
+        data_tests: [unique, not_null]
+
+  - name: mart_state_performance
+    description: Revenue, delivery and review metrics by customer state.
+    columns:
+      - name: state
+        data_tests: [unique, not_null]
+
+  - name: mart_seller_concentration
+    description: Sellers ranked by revenue with the cumulative revenue share.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: cumulative_share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1.000001}
