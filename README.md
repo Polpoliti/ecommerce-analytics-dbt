@@ -148,6 +148,11 @@ erDiagram
     }
 ```
 
+![dbt lineage graph](docs/dbt_lineage.png)
+
+*Lineage from the dbt docs: sources (green) flow through staging, intermediate and the core
+star schema into the analytics marts; singular tests sit at the end of the models they check.*
+
 Data quality is enforced by 91 dbt tests: keys (`unique`, `not_null`, `relationships`
 between facts and dimensions), ranges (custom `between`, `non_negative`), accepted values,
 and singular tests on business logic, for example that revenue reconciles across the
