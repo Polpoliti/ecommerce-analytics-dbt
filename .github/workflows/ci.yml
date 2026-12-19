@@ -32,6 +32,8 @@ jobs:
         run: make data
       - name: Build all models and run all dbt tests
         run: make build
+      - name: Check every model column is documented
+        run: make docs-check
       - name: Check the committed dashboard exports are up to date
         run: |
           make export ab

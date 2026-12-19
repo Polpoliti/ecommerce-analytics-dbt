@@ -23,6 +23,10 @@ ab:  ## Run the A/B test analysis
 
 all: data build export ab  ## Full pipeline: data, models, exports, A/B results
 
+docs-check:  ## Fail if any model column has no description
+	$(DBT) docs generate $(DBT_ARGS)
+	uv run python -m ecommerce.docs_coverage
+
 docs:  ## Generate and serve the dbt docs (lineage graph) on port 8080
 	$(DBT) docs generate $(DBT_ARGS)
 	$(DBT) docs serve $(DBT_ARGS) --port 8080
@@ -44,4 +48,4 @@ format:  ## Auto-fix lint and formatting
 clean:  ## Remove the warehouse and dbt build outputs
 	rm -rf warehouse/*.duckdb dbt/target dbt/logs
 
-.PHONY: help setup data build export ab all docs run test lint format clean
+.PHONY: help setup data build export ab all docs-check docs run test lint format clean

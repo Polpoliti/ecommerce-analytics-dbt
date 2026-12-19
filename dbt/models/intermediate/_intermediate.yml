@@ -5,25 +5,87 @@ models:
     description: Items rolled up to one row per order.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests: [unique, not_null]
       - name: item_count
+        description: "{{ doc('item_count') }}"
         data_tests:
           - not_null
           - between:
               arguments: {min_value: 1, max_value: 100}
+      - name: distinct_products
+        description: Number of different products in the order.
+      - name: distinct_sellers
+        description: "{{ doc('distinct_sellers') }}"
+      - name: items_value
+        description: "{{ doc('items_value') }}"
+      - name: freight_value
+        description: "{{ doc('freight_value') }}"
 
   - name: int_order_payments_summary
     description: Payments rolled up to one row per order.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests: [unique, not_null]
       - name: payment_total
+        description: "{{ doc('payment_total') }}"
         data_tests: [non_negative]
+      - name: payment_methods
+        description: Number of payment records for the order (split payments, vouchers).
+      - name: max_installments
+        description: "{{ doc('max_installments') }}"
+      - name: main_payment_type
+        description: "{{ doc('main_payment_type') }}"
 
   - name: int_orders_enriched
     description: Orders with customer, basket, payment, review and delivery performance.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests: [unique, not_null]
       - name: customer_unique_id
+        description: "{{ doc('customer_unique_id') }}"
         data_tests: [not_null]
+      - name: customer_state
+        description: "{{ doc('customer_state') }}"
+      - name: order_status
+        description: "{{ doc('order_status') }}"
+      - name: is_valid
+        description: "{{ doc('is_valid') }}"
+      - name: purchased_at
+        description: "{{ doc('purchased_at') }}"
+      - name: purchase_month
+        description: "{{ doc('purchase_month') }}"
+      - name: approved_at
+        description: "{{ doc('approved_at') }}"
+      - name: shipped_at
+        description: "{{ doc('shipped_at') }}"
+      - name: delivered_at
+        description: "{{ doc('delivered_at') }}"
+      - name: estimated_delivery_at
+        description: "{{ doc('estimated_delivery_at') }}"
+      - name: item_count
+        description: "{{ doc('item_count') }}"
+      - name: distinct_sellers
+        description: "{{ doc('distinct_sellers') }}"
+      - name: items_value
+        description: "{{ doc('items_value') }}"
+      - name: freight_value
+        description: "{{ doc('freight_value') }}"
+      - name: payment_total
+        description: "{{ doc('payment_total') }}"
+      - name: main_payment_type
+        description: "{{ doc('main_payment_type') }}"
+      - name: max_installments
+        description: "{{ doc('max_installments') }}"
+      - name: review_score
+        description: "{{ doc('review_score') }}"
+      - name: review_has_comment
+        description: "{{ doc('review_has_comment') }}"
+      - name: delivery_days
+        description: "{{ doc('delivery_days') }}"
+      - name: delay_days
+        description: "{{ doc('delay_days') }}"
+      - name: is_late
+        description: "{{ doc('is_late') }}"

@@ -5,8 +5,20 @@ models:
     description: Monthly orders, customers, revenue, AOV, review score and late share.
     columns:
       - name: purchase_month
+        description: "{{ doc('purchase_month') }}"
         data_tests: [unique, not_null]
+      - name: orders
+        description: Valid orders placed in the month.
+      - name: customers
+        description: Distinct people who placed a valid order in the month.
+      - name: revenue
+        description: "{{ doc('revenue') }}"
+      - name: avg_order_value
+        description: "{{ doc('avg_order_value') }}"
+      - name: avg_review_score
+        description: "{{ doc('avg_review_score') }}"
       - name: late_share
+        description: Share of the month's delivered orders that arrived late (0-1).
         data_tests:
           - between:
               arguments: {min_value: 0, max_value: 1}
@@ -15,9 +27,19 @@ models:
     description: Share of each first-purchase cohort that buys again N months later.
     data_tests:
       - unique_combination:
-          arguments: {columns: [cohort_month, months_since_first]}
+          arguments:
+            columns: [cohort_month, months_since_first]
     columns:
+      - name: cohort_month
+        description: Month of the person's first valid order.
+      - name: months_since_first
+        description: Months between the cohort month and the activity month (0 = first month).
+      - name: cohort_size
+        description: People whose first valid order was in the cohort month.
+      - name: active_customers
+        description: People from the cohort who ordered in that month.
       - name: retention_rate
+        description: "`active_customers / cohort_size` (0-1). Month 0 is always 1."
         data_tests:
           - not_null
           - between:
@@ -27,47 +49,114 @@ models:
     description: RFM scores and segment per customer.
     columns:
       - name: customer_unique_id
+        description: "{{ doc('customer_unique_id') }}"
         data_tests: [unique, not_null]
+      - name: recency_days
+        description: Days from the person's last order to the day after the analysis window.
+      - name: frequency
+        description: Valid orders in the analysis window.
+      - name: monetary
+        description: Item value of those orders in BRL.
       - name: r_score
+        description: Recency quintile, 5 = most recent.
         data_tests:
           - between:
               arguments: {min_value: 1, max_value: 5}
+      - name: f_score
+        description: "Frequency score: 1 for one order, 2 for two or more (97% of people buy once)."
+      - name: m_score
+        description: Monetary quintile, 5 = highest spend.
       - name: segment
+        description: Business segment derived from the three scores, for example `New, high value`.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['Loyal, active', 'Loyal, lapsing', 'New, high value',
-                         'New, low value', 'Lapsed, high value', 'Lapsed, low value']
+                values: ['Loyal, active', 'Loyal, lapsing', 'New, high value', 'New, low value', 'Lapsed, high value',
+                  'Lapsed, low value']
 
   - name: mart_delivery_reviews
     description: Review score by how early or late the order arrived against the promised date.
     columns:
       - name: delay_bucket
+        description: >
+          Delivered date vs. the promised date, numbered so the buckets sort in order (`1.
+          10+ days early` ... `7. 15+ days late`).
         data_tests: [unique, not_null]
+      - name: orders
+        description: Delivered, reviewed orders in the bucket.
+      - name: order_share
+        description: Share of all delivered, reviewed orders in the bucket (0-1).
       - name: avg_review_score
+        description: "{{ doc('avg_review_score') }}"
         data_tests:
           - between:
               arguments: {min_value: 1, max_value: 5}
+      - name: low_review_share
+        description: Share of orders in the bucket with a 1 or 2 star review (0-1).
 
   - name: mart_category_revenue
     description: Revenue, share and year-over-year growth by product category.
     columns:
       - name: category
+        description: "{{ doc('category') }}"
         data_tests: [unique, not_null]
+      - name: revenue
+        description: "{{ doc('revenue') }}"
+      - name: revenue_share
+        description: "{{ doc('revenue_share') }}"
+      - name: orders
+        description: Distinct valid orders containing the category.
+      - name: avg_item_price
+        description: Average item price in BRL.
+      - name: revenue_jan_aug_2017
+        description: Revenue from January to August 2017 in BRL.
+      - name: revenue_jan_aug_2018
+        description: Revenue from January to August 2018 in BRL.
+      - name: yoy_growth
+        description: >
+          Jan-Aug 2018 revenue over Jan-Aug 2017, minus 1. The same months are compared
+          because 2018 ends in August.
 
   - name: mart_state_performance
     description: Revenue, delivery and review metrics by customer state.
     columns:
       - name: state
+        description: Customer state.
         data_tests: [unique, not_null]
+      - name: orders
+        description: "{{ doc('orders') }}"
+      - name: revenue
+        description: "{{ doc('revenue') }}"
+      - name: revenue_share
+        description: "{{ doc('revenue_share') }}"
+      - name: avg_order_value
+        description: "{{ doc('avg_order_value') }}"
+      - name: avg_freight_ratio
+        description: "Average of freight / items value per order: how much shipping adds to the basket."
+      - name: avg_delivery_days
+        description: Average calendar days from purchase to delivery.
+      - name: late_share
+        description: "{{ doc('late_share') }}"
+      - name: avg_review_score
+        description: "{{ doc('avg_review_score') }}"
 
   - name: mart_seller_concentration
     description: Sellers ranked by revenue with the cumulative revenue share.
     columns:
       - name: seller_id
+        description: "{{ doc('seller_id') }}"
         data_tests: [unique, not_null]
+      - name: revenue
+        description: "{{ doc('revenue') }}"
+      - name: orders
+        description: Distinct valid orders with an item from the seller.
+      - name: revenue_rank
+        description: Rank by revenue, 1 = highest (seller_id breaks ties).
+      - name: seller_percentile
+        description: "`revenue_rank / number of sellers`: the top share of sellers this seller belongs to."
       - name: cumulative_share
+        description: Share of total revenue from this seller and every seller ranked above it.
         data_tests:
           - between:
               arguments: {min_value: 0, max_value: 1.000001}

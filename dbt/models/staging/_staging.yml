@@ -5,80 +5,158 @@ models:
     description: Orders with renamed lifecycle timestamps.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests: [unique, not_null]
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests:
           - not_null
-          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+          - relationships:
+              arguments: {to: ref('stg_customers'), field: customer_id}
       - name: order_status
+        description: "{{ doc('order_status') }}"
         data_tests:
           - accepted_values:
               arguments:
                 values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
       - name: purchased_at
+        description: "{{ doc('purchased_at') }}"
         data_tests: [not_null]
+      - name: approved_at
+        description: "{{ doc('approved_at') }}"
+      - name: shipped_at
+        description: "{{ doc('shipped_at') }}"
+      - name: delivered_at
+        description: "{{ doc('delivered_at') }}"
+      - name: estimated_delivery_at
+        description: "{{ doc('estimated_delivery_at') }}"
 
   - name: stg_customers
     columns:
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests: [unique, not_null]
       - name: customer_unique_id
+        description: "{{ doc('customer_unique_id') }}"
         data_tests: [not_null]
+      - name: zip_code_prefix
+        description: "{{ doc('zip_code_prefix') }}"
+      - name: city
+        description: "{{ doc('city') }}"
+      - name: state
+        description: State of the delivery address for this order.
 
   - name: stg_order_items
     description: One row per item; an order with 3 units of a product has 3 rows.
     data_tests:
       - unique:
-          arguments: {column_name: "order_id || '-' || order_item_id"}
+          arguments: {column_name: order_id || '-' || order_item_id}
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - not_null
-          - relationships: {arguments: {to: ref('stg_orders'), field: order_id}}
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: order_item_id
+        description: Position of the item within the order (1, 2, ...); with `order_id` it is the key.
       - name: product_id
+        description: "{{ doc('product_id') }}"
         data_tests:
-          - relationships: {arguments: {to: ref('stg_products'), field: product_id}}
+          - relationships:
+              arguments: {to: ref('stg_products'), field: product_id}
       - name: seller_id
+        description: "{{ doc('seller_id') }}"
         data_tests:
-          - relationships: {arguments: {to: ref('stg_sellers'), field: seller_id}}
+          - relationships:
+              arguments: {to: ref('stg_sellers'), field: seller_id}
+      - name: shipping_limit_at
+        description: Deadline for the seller to hand the item to the carrier.
       - name: price
+        description: "{{ doc('price') }}"
         data_tests: [not_null, non_negative]
       - name: freight
+        description: "{{ doc('freight') }}"
         data_tests: [non_negative]
 
   - name: stg_payments
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
-          - relationships: {arguments: {to: ref('stg_orders'), field: order_id}}
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: payment_sequential
+        description: Sequence number of the payment within the order.
+      - name: payment_type
+        description: Payment method, for example `credit_card`, `boleto` or `voucher`.
+      - name: installments
+        description: Number of instalments chosen for this payment.
       - name: amount
+        description: Payment amount in BRL.
         data_tests: [non_negative]
 
   - name: stg_reviews
     description: One review per order (latest answer).
     columns:
+      - name: review_id
+        description: Review identifier.
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests: [unique, not_null]
       - name: review_score
+        description: "{{ doc('review_score') }}"
         data_tests:
-          - between: {arguments: {min_value: 1, max_value: 5}}
+          - between:
+              arguments: {min_value: 1, max_value: 5}
+      - name: review_created_at
+        description: Timestamp when the review survey was sent.
+      - name: review_answered_at
+        description: Timestamp when the customer answered the review.
+      - name: has_comment
+        description: True when the review includes a written comment.
 
   - name: stg_products
     columns:
       - name: product_id
+        description: "{{ doc('product_id') }}"
         data_tests: [unique, not_null]
       - name: category
+        description: "{{ doc('category') }}"
         data_tests: [not_null]
+      - name: photos_qty
+        description: "{{ doc('photos_qty') }}"
+      - name: weight_g
+        description: "{{ doc('weight_g') }}"
+      - name: volume_cm3
+        description: "{{ doc('volume_cm3') }}"
 
   - name: stg_sellers
     columns:
       - name: seller_id
+        description: "{{ doc('seller_id') }}"
         data_tests: [unique, not_null]
+      - name: zip_code_prefix
+        description: "{{ doc('zip_code_prefix') }}"
+      - name: city
+        description: "{{ doc('city') }}"
+      - name: state
+        description: State where the seller is registered.
 
   - name: stg_cookie_cats
     columns:
       - name: user_id
+        description: Player identifier.
         data_tests: [unique, not_null]
       - name: variant
+        description: "Experiment group: `gate_30` (control) or `gate_40` (treatment)."
         data_tests:
-          - accepted_values: {arguments: {values: [gate_30, gate_40]}}
+          - accepted_values:
+              arguments:
+                values: [gate_30, gate_40]
+      - name: game_rounds
+        description: Game rounds played in the first 14 days after install.
+      - name: retention_1
+        description: True when the player came back 1 day after installing.
+      - name: retention_7
+        description: True when the player came back 7 days after installing.

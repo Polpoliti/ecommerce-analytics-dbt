@@ -3,8 +3,8 @@ version: 2
 models:
   - name: fct_orders
     description: >
-      One row per order. `is_valid` excludes canceled and unavailable orders;
-      revenue metrics in the analytics layer use valid orders only.
+      One row per order. `is_valid` excludes canceled and unavailable orders; revenue metrics
+      in the analytics layer use valid orders only.
     columns:
       - name: order_id
         description: Primary key.
@@ -15,65 +15,158 @@ models:
           - not_null
           - relationships:
               arguments: {to: ref('dim_customers'), field: customer_unique_id}
+      - name: customer_state
+        description: "{{ doc('customer_state') }}"
+      - name: order_status
+        description: "{{ doc('order_status') }}"
+      - name: is_valid
+        description: "{{ doc('is_valid') }}"
       - name: purchased_at
+        description: "{{ doc('purchased_at') }}"
         data_tests: [not_null]
+      - name: purchase_month
+        description: "{{ doc('purchase_month') }}"
+      - name: approved_at
+        description: "{{ doc('approved_at') }}"
+      - name: shipped_at
+        description: "{{ doc('shipped_at') }}"
+      - name: delivered_at
+        description: "{{ doc('delivered_at') }}"
+      - name: estimated_delivery_at
+        description: "{{ doc('estimated_delivery_at') }}"
+      - name: item_count
+        description: "{{ doc('item_count') }}"
+      - name: distinct_sellers
+        description: "{{ doc('distinct_sellers') }}"
       - name: items_value
         description: Sum of item prices, excluding freight.
         data_tests: [non_negative]
+      - name: freight_value
+        description: "{{ doc('freight_value') }}"
+      - name: payment_total
+        description: "{{ doc('payment_total') }}"
+      - name: main_payment_type
+        description: "{{ doc('main_payment_type') }}"
+      - name: max_installments
+        description: "{{ doc('max_installments') }}"
       - name: review_score
+        description: "{{ doc('review_score') }}"
         data_tests:
           - between:
               arguments: {min_value: 1, max_value: 5}
+      - name: review_has_comment
+        description: "{{ doc('review_has_comment') }}"
       - name: delivery_days
         description: Calendar days from purchase to delivery.
         data_tests: [non_negative]
+      - name: delay_days
+        description: "{{ doc('delay_days') }}"
+      - name: is_late
+        description: "{{ doc('is_late') }}"
 
   - name: fct_order_items
     description: One row per item in an order.
     data_tests:
       - unique_combination:
-          arguments: {columns: [order_id, order_item_id]}
+          arguments:
+            columns: [order_id, order_item_id]
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('fct_orders'), field: order_id}
+      - name: order_item_id
+        description: Position of the item within the order (1, 2, ...); with `order_id` it is the key.
       - name: product_id
+        description: "{{ doc('product_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('dim_products'), field: product_id}
       - name: seller_id
+        description: "{{ doc('seller_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('dim_sellers'), field: seller_id}
+      - name: customer_unique_id
+        description: "{{ doc('customer_unique_id') }}"
+      - name: purchased_at
+        description: "{{ doc('purchased_at') }}"
+      - name: purchase_month
+        description: "{{ doc('purchase_month') }}"
+      - name: order_status
+        description: "{{ doc('order_status') }}"
+      - name: is_valid
+        description: "{{ doc('is_valid') }}"
+      - name: category
+        description: "{{ doc('category') }}"
       - name: price
+        description: "{{ doc('price') }}"
         data_tests: [not_null, non_negative]
+      - name: freight
+        description: "{{ doc('freight') }}"
 
   - name: dim_customers
     description: One row per person, located by their first order.
     columns:
       - name: customer_unique_id
+        description: "{{ doc('customer_unique_id') }}"
         data_tests: [unique, not_null]
+      - name: state
+        description: State of the customer's first order.
+      - name: first_order_at
+        description: Timestamp of the person's first order.
+      - name: last_order_at
+        description: Timestamp of the person's latest order.
       - name: valid_orders
+        description: Number of valid (not canceled or unavailable) orders.
         data_tests: [non_negative]
+      - name: lifetime_items_value
+        description: Sum of item prices over all valid orders in BRL.
+      - name: is_repeat_customer
+        description: True when the person has more than one valid order.
 
   - name: dim_products
     description: One row per product with lifetime sales.
     columns:
       - name: product_id
+        description: "{{ doc('product_id') }}"
         data_tests: [unique, not_null]
       - name: category
+        description: "{{ doc('category') }}"
         data_tests: [not_null]
+      - name: photos_qty
+        description: "{{ doc('photos_qty') }}"
+      - name: weight_g
+        description: "{{ doc('weight_g') }}"
+      - name: volume_cm3
+        description: "{{ doc('volume_cm3') }}"
+      - name: items_sold
+        description: Units sold in valid orders.
+      - name: items_value
+        description: Lifetime item revenue of the product in BRL (valid orders).
 
   - name: dim_sellers
     description: One row per seller with lifetime sales and delivery performance.
     columns:
       - name: seller_id
+        description: "{{ doc('seller_id') }}"
         data_tests: [unique, not_null]
+      - name: city
+        description: "{{ doc('city') }}"
+      - name: state
+        description: State where the seller is registered.
+      - name: orders
+        description: Valid orders that included at least one item from this seller.
+      - name: items_value
+        description: Lifetime item revenue of the seller in BRL (valid orders).
       - name: late_share
+        description: Share of the seller's valid orders that arrived late (0-1).
         data_tests:
           - between:
               arguments: {min_value: 0, max_value: 1}
+      - name: avg_review_score
+        description: Average review of the seller's valid orders.
