@@ -197,3 +197,23 @@ Each entry records what was decided, the alternatives considered, and why.
 - **Limit:** GitHub disables scheduled workflows in a public repository after 60 days without
   commits. After a quiet period it has to be re-enabled from the Actions tab (one click), or
   a visitor may briefly see the wake-up page again.
+
+## 24. Where to fix delivery first: excess late orders, not raw counts
+
+- **Decision:** States are ranked by *excess* late orders: late orders minus what the national
+  late rate would predict for that state's volume.
+- **Alternatives:** Rank by late rate (favours small states such as Ceará) or by the number
+  of late orders (favours São Paulo, which has the most late orders only because it has 42%
+  of all orders, at a below-average late rate).
+- **Why:** Excess late orders measure how much better things would be if a state performed
+  at the national level. By this measure Rio de Janeiro and Bahia hold most of the problem,
+  so they are where a logistics fix pays off first.
+
+## 25. The headline numbers are rebuilt independently in pandas
+
+- **Decision:** `tests/test_independent_recompute.py` recomputes monthly orders and revenue,
+  repeat buyers, the delivery-delay table, state revenue and freight, category revenue and
+  seller concentration directly from the raw CSVs, and compares them with the dbt exports.
+  It runs in CI after the data download.
+- **Why:** Data tests check that the output is well-formed, not that it is right. A second
+  implementation of the same definitions catches a wrong join or filter in either one.
