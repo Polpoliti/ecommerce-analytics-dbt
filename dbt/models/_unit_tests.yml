@@ -1,0 +1,69 @@
+version: 2
+
+# dbt unit tests: fixed input rows -> expected output rows, run by `dbt build`
+# before the model is materialised. They pin the definitions that the analysis
+# depends on, independent of the real data.
+
+unit_tests:
+  - name: late_means_delivered_after_the_promised_date
+    description: >
+      Lateness compares calendar dates, so an order delivered in the evening of the
+      promised day is on time; canceled orders are not valid.
+    model: int_orders_enriched
+    given:
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: same_day, customer_id: c1, order_status: delivered,
+             purchased_at: "2018-03-01 10:00:00", delivered_at: "2018-03-10 18:30:00",
+             estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: day_late, customer_id: c1, order_status: delivered,
+             purchased_at: "2018-03-01 10:00:00", delivered_at: "2018-03-11 08:00:00",
+             estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: early, customer_id: c1, order_status: delivered,
+             purchased_at: "2018-03-01 10:00:00", delivered_at: "2018-03-05 12:00:00",
+             estimated_delivery_at: "2018-03-10 00:00:00"}
+          - {order_id: canceled, customer_id: c1, order_status: canceled,
+             purchased_at: "2018-03-01 10:00:00", delivered_at: null,
+             estimated_delivery_at: "2018-03-10 00:00:00"}
+      - input: ref('stg_customers')
+        rows:
+          - {customer_id: c1, customer_unique_id: p1, state: SP}
+      - input: ref('int_order_items_summary')
+        rows: []
+      - input: ref('int_order_payments_summary')
+        rows: []
+      - input: ref('stg_reviews')
+        rows: []
+    expect:
+      rows:
+        - {order_id: same_day, is_valid: true, delay_days: 0, is_late: false}
+        - {order_id: day_late, is_valid: true, delay_days: 1, is_late: true}
+        - {order_id: early, is_valid: true, delay_days: -5, is_late: false}
+        - {order_id: canceled, is_valid: false, delay_days: null, is_late: null}
+
+  - name: rfm_scores_frequency_as_one_versus_repeat
+    description: >
+      Frequency is 1 vs 2+ valid orders (canceled orders do not count), and the
+      segment follows the recency, frequency and monetary scores.
+    model: mart_customer_rfm
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {customer_unique_id: repeat_buyer, is_valid: true, items_value: 100,
+             purchased_at: "2018-08-20 10:00:00", purchase_month: "2018-08-01"}
+          - {customer_unique_id: repeat_buyer, is_valid: true, items_value: 100,
+             purchased_at: "2018-08-25 10:00:00", purchase_month: "2018-08-01"}
+          - {customer_unique_id: recent_once, is_valid: true, items_value: 50,
+             purchased_at: "2018-03-01 10:00:00", purchase_month: "2018-03-01"}
+          - {customer_unique_id: recent_once, is_valid: false, items_value: 70,
+             purchased_at: "2018-04-01 10:00:00", purchase_month: "2018-04-01"}
+          - {customer_unique_id: old_once, is_valid: true, items_value: 900,
+             purchased_at: "2017-01-10 10:00:00", purchase_month: "2017-01-01"}
+    expect:
+      rows:
+        - {customer_unique_id: repeat_buyer, frequency: 2, f_score: 2, r_score: 5,
+           segment: "Loyal, active"}
+        - {customer_unique_id: recent_once, frequency: 1, f_score: 1, r_score: 4,
+           segment: "New, low value"}
+        - {customer_unique_id: old_once, frequency: 1, f_score: 1, r_score: 3,
+           segment: "Lapsed, low value"}
