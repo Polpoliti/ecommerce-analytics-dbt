@@ -6,6 +6,7 @@ the A/B results in ``reports/ab_results.json``, so it runs without the warehouse
 
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -122,9 +123,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {{
 .card-title {{ font-weight: 600; color: {INK}; font-size: 0.98rem; margin-bottom: 0.1rem; }}
 .card-sub {{ color: {MUTED}; font-size: 0.85rem; margin-bottom: 0.3rem; }}
 .note {{ color: {MUTED}; font-size: 0.82rem; line-height: 1.5; }}
-div[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius: 14px; border-color: {LINE};
-  background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
-button[data-baseweb="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
+div[class*="st-key-card-"] {{ border-radius: 14px; border: 1px solid {LINE};
+  background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.04); padding: 1rem 1.1rem; }}
+[role="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
+.context {{ color: {MUTED}; font-size: 0.92rem; line-height: 1.6; margin: 0.2rem 0 0.2rem 0; }}
 .footer {{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
           color: {MUTED}; font-size: 0.82rem; border-top: 1px solid {LINE};
           padding-top: 0.9rem; margin-top: 2rem; }}
@@ -157,20 +159,37 @@ button[data-baseweb="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
 }}
 @media (max-width: 640px) {{
   .block-container {{ padding-left: 0.8rem; padding-right: 0.8rem; padding-top: 1rem; }}
-  .hero {{ padding: 1.3rem 1.15rem; border-radius: 16px; }}
-  .hero h1 {{ font-size: 1.7rem; }}
-  .hero p {{ font-size: 0.95rem; }}
-  .hero-kpis {{ grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }}
-  .hero-kpi {{ padding: 0.6rem 0.75rem; min-width: 0; }}
-  .hero-kpi .v {{ font-size: 1.2rem; }}
+  .hero {{ padding: 1.05rem 1rem 1rem; border-radius: 16px; margin-bottom: 0.9rem; }}
+  .eyebrow {{ font-size: 0.68rem; }}
+  .hero h1 {{ font-size: 1.45rem; margin: 0.25rem 0 0.35rem 0; }}
+  .hero p {{ font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.8rem; }}
+  .hero-kpis {{ grid-template-columns: repeat(6, 1fr); gap: 0.4rem; }}
+  .hero-kpi {{ grid-column: span 2; padding: 0.45rem 0.55rem; min-width: 0; border-radius: 12px; }}
+  .hero-kpi:nth-child(n+4) {{ grid-column: span 3; }}
+  .hero-kpi .k {{ font-size: 0.62rem; letter-spacing: 0.04em; }}
+  .hero-kpi .v {{ font-size: 1.05rem; }}
+  .hero-kpi .s {{ font-size: 0.68rem; line-height: 1.3; }}
+  div[class*="st-key-card-"] {{ padding: 0.85rem 0.8rem; }}
+  [data-testid="stCode"] pre, [data-testid="stCode"] code {{ white-space: pre-wrap !important;
+    word-break: break-word; font-size: 0.74rem !important; }}
   .insights {{ grid-template-columns: 1fr; }}
   .layers {{ grid-template-columns: repeat(2, 1fr); }}
   .star {{ grid-template-columns: 1fr; }}
   .checks {{ grid-template-columns: 1fr; }}
-  .nav .links a {{ min-height: 44px; display: inline-flex; align-items: center; }}
+  .nav {{ flex-wrap: nowrap; gap: 0.4rem; margin-bottom: 0.5rem; }}
+  .nav .brand {{ font-size: 0.92rem; white-space: nowrap; }}
+  .nav .links {{ flex-wrap: nowrap; gap: 0; }}
+  .nav .links a {{ min-height: 44px; display: inline-flex; align-items: center;
+                  padding: 0 0.4rem; font-size: 0.82rem; white-space: nowrap; }}
   .insight .big {{ font-size: 1.9rem; }}
   div[data-baseweb="tab-list"] {{ overflow-x: auto; scrollbar-width: none; }}
-  button[data-baseweb="tab"] {{ min-height: 44px; }}
+  [role="tab"] {{ min-height: 44px; }}
+}}
+@media (max-width: 360px) {{
+  .nav .brand .name {{ display: none; }}
+  .hero-kpis {{ grid-template-columns: repeat(2, 1fr); }}
+  .hero-kpi, .hero-kpi:nth-child(n+4) {{ grid-column: auto; }}
+  .hero-kpi:last-child {{ grid-column: 1 / -1; }}
 }}
 </style>
 """,
@@ -208,6 +227,14 @@ def style(fig: go.Figure, height: int = 340) -> go.Figure:
     fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#d1d5db", tickfont_color=MUTED)
     fig.update_yaxes(showgrid=True, gridcolor=GRID, zeroline=False, tickfont_color=MUTED)
     return fig
+
+
+_cards = itertools.count()
+
+
+def card():
+    """A bordered card; the key gives it a stable CSS class (``st-key-card-N``)."""
+    return st.container(border=True, key=f"card-{next(_cards)}")
 
 
 def card_header(title: str, subtitle: str = "") -> None:
@@ -309,7 +336,7 @@ r7, r1 = ab["tests"]
 
 st.markdown(
     f"""<div class="nav"><span class="brand"><span class="mark">{icon("cart", 17)}</span>
-Olist Analytics</span><span class="links">
+<span class="name">Olist Analytics</span></span><span class="links">
 <a href="{REPO_URL}" target="_blank">Code</a>
 <a href="{DOCS_URL}" target="_blank">dbt docs</a>
 <a href="{REPO_URL}/blob/main/DECISIONS.md" target="_blank">Decisions</a></span></div>""",
@@ -411,7 +438,7 @@ with tabs[1]:
         f"Revenue grew <b>{yoy:.0%}</b> year over year, almost entirely from new customers. "
         "It peaked on Black Friday 2017 and has been flat since early 2018."
     )
-    with st.container(border=True):
+    with card():
         card_header(
             "Monthly revenue and average order value", "Valid orders, item prices excluding freight"
         )
@@ -468,7 +495,7 @@ with tabs[2]:
     labels = delivery["delay_bucket"].str[3:].str.replace(" days ", " days<br>", regex=False)
     colors = [SERIES if n <= 3 else ALERT for n in bucket_no]
     left, right = st.columns(2, gap="medium")
-    with left, st.container(border=True):
+    with left, card():
         card_header("Average review by delivery timing", "Compared with the promised date")
         fig = go.Figure(
             go.Bar(
@@ -484,7 +511,7 @@ with tabs[2]:
         )
         fig.update_yaxes(range=[0, 5.2], dtick=1)
         chart(fig, 330)
-    with right, st.container(border=True):
+    with right, card():
         card_header("Late deliveries drag the monthly review score", "Share late vs. avg review")
         fig = stacked(("Share of orders delivered late", "Average review score"), 330)
         fig.add_bar(
@@ -510,7 +537,7 @@ with tabs[2]:
         fig.update_yaxes(tickformat=".0%", range=[0, 0.25], dtick=0.1, row=1, col=1)
         fig.update_yaxes(range=[3.5, 4.5], dtick=0.5, row=2, col=1)
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
-    with st.container(border=True):
+    with card():
         card_header(
             "Slower states are late more often and review worse",
             "12 largest states by orders; bubble size = orders",
@@ -554,7 +581,7 @@ with tabs[3]:
         "buyers."
     )
     left, right = st.columns([1.25, 1], gap="medium")
-    with left, st.container(border=True):
+    with left, card():
         card_header("Monthly retention by first-purchase cohort", "Share active N months later")
         grid = repeat[repeat["months_since_first"] <= 12].pivot(
             index="cohort_month", columns="months_since_first", values="retention_rate"
@@ -577,7 +604,7 @@ with tabs[3]:
         fig.update_yaxes(autorange="reversed", showgrid=False)
         chart(fig, 470)
         note("No cell is above 0.8%: retention is uniformly low, not a problem of one cohort.")
-    with right, st.container(border=True):
+    with right, card():
         card_header("RFM segments", "Share of customers vs. share of revenue")
         seg = rfm.sort_values("revenue_share")
         fig = go.Figure()
@@ -618,7 +645,7 @@ with tabs[4]:
         f"the top 10 categories are <b>{categories.head(10)['revenue_share'].sum():.0%}</b>."
     )
     left, right = st.columns(2, gap="medium")
-    with left, st.container(border=True):
+    with left, card():
         card_header("Top 10 categories", "Revenue, with growth Jan-Aug 2018 vs. 2017")
         top = categories.head(10).iloc[::-1]
         fig = go.Figure(
@@ -642,8 +669,8 @@ with tabs[4]:
         )
         fig.update_yaxes(showgrid=False)
         chart(fig, 400)
-        note("Green = revenue more than doubled year over year.")
-    with right, st.container(border=True):
+        note("Dark blue: revenue more than doubled year over year. Light blue: it grew less.")
+    with right, card():
         card_header("Seller concentration", "Pareto curve of revenue by seller")
         fig = go.Figure(
             go.Scatter(
@@ -677,9 +704,10 @@ with tabs[4]:
 with tabs[5]:
     srm = ab["srm"]
     st.markdown(
-        "A separate public experiment from the mobile game *Cookie Cats*: "
+        '<p class="context">A separate public experiment from the mobile game <i>Cookie Cats</i>: '
         f"{ab['groups']['n_control'] + ab['groups']['n_treatment']:,} new players were randomly "
-        "given the first progress gate at level 30 (control) or level 40 (treatment)."
+        "given the first progress gate at level 30 (control) or level 40 (treatment).</p>",
+        unsafe_allow_html=True,
     )
     finding(
         f"Moving the gate to level 40 <b>lowered 7-day retention</b> from {r7['rate_control']:.1%} "
@@ -691,15 +719,18 @@ with tabs[5]:
         "Before shipping, the assignment logs should be checked."
     )
     left, right = st.columns(2, gap="medium")
-    with left, st.container(border=True):
+    with left, card():
         card_header("Effect on retention", "Treatment minus control, with 95% CI")
         rows = [r1, r7]
         fig = go.Figure(
             go.Scatter(
                 x=[r["diff"] * 100 for r in rows],
                 y=["1-day retention", "7-day retention"],
-                mode="markers",
+                mode="markers+text",
                 marker={"size": 14, "color": [MUTED, BAD]},
+                text=[f"{r['diff'] * 100:+.2f} pt" for r in rows],
+                textposition="top center",
+                textfont={"color": INK, "size": 13},
                 error_x={
                     "type": "data",
                     "symmetric": False,
@@ -719,14 +750,14 @@ with tabs[5]:
             showgrid=True,
             gridcolor=GRID,
         )
-        fig.update_yaxes(showgrid=False)
-        chart(fig, 260)
+        fig.update_yaxes(showgrid=False, range=[-0.7, 1.7])
+        chart(fig, 300)
         lo, hi = ab["bootstrap_retention_7_ci"]
         note(
             f"Bootstrap 95% CI for 7-day retention: {lo * 100:+.2f} to {hi * 100:+.2f} points, "
             "matching the z-test."
         )
-    with right, st.container(border=True):
+    with right, card():
         card_header("Why you should not peek", "False positives in simulated A/A tests")
         peek = ab["peeking_false_positive_rate"]
         fig = go.Figure(
@@ -747,7 +778,7 @@ with tabs[5]:
             "5% error rate the test promises."
         )
     pw = ab["power"]
-    with st.container(border=True):
+    with card():
         st.markdown(
             f"""
 **Power.** With ~{ab["groups"]["n_control"]:,} players per group, the test could detect a
@@ -806,7 +837,7 @@ with tabs[6]:
         )
 
     left, right = st.columns([1.35, 1], gap="medium")
-    with left, st.container(border=True):
+    with left, card():
         card_header("Core star schema", "Two fact tables at order and item grain, three dimensions")
         st.markdown(
             '<div class="star"><div class="col">'
@@ -831,7 +862,7 @@ with tabs[6]:
             + "</div></div>",
             unsafe_allow_html=True,
         )
-    with right, st.container(border=True):
+    with right, card():
         card_header("How the data is checked", "Run on every push by GitHub Actions")
         checks = [
             f"{TESTS['data']} dbt data tests: keys, relationships, ranges, accepted values",
@@ -848,7 +879,7 @@ with tabs[6]:
             unsafe_allow_html=True,
         )
         note(f'Browse every model, column and test in the <a href="{DOCS_URL}">dbt docs</a>.')
-    with st.container(border=True):
+    with card():
         card_header(
             "Example model: monthly cohort retention",
             "dbt SQL behind the cohort heatmap in the Customers tab",
