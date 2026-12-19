@@ -9,7 +9,8 @@ with base as (
         count(*) as frequency,
         sum(items_value) as monetary
     from {{ ref('fct_orders') }}
-    where is_valid
+    where
+        is_valid
         and purchase_month between '{{ var("analysis_start") }}' and '{{ var("analysis_end") }}'
     group by customer_unique_id
 ),

@@ -5,7 +5,9 @@ with orders as (
 ),
 
 first_order as (
-    select customer_unique_id, customer_state
+    select
+        customer_unique_id,
+        customer_state
     from orders
     qualify row_number() over (partition by customer_unique_id order by purchased_at) = 1
 )
@@ -19,5 +21,5 @@ select
     coalesce(sum(o.items_value) filter (where o.is_valid), 0) as lifetime_items_value,
     count(*) filter (where o.is_valid) > 1 as is_repeat_customer
 from orders as o
-inner join first_order as f using (customer_unique_id)
+inner join first_order as f on o.customer_unique_id = f.customer_unique_id
 group by o.customer_unique_id, f.customer_state

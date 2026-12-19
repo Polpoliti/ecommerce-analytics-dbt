@@ -8,13 +8,19 @@ with truth as (
 ),
 
 dims as (
-    select 'dim_sellers' as source, sum(items_value) as revenue from {{ ref('dim_sellers') }}
+    select
+        'dim_sellers' as dimension,
+        sum(items_value) as revenue
+    from {{ ref('dim_sellers') }}
     union all
-    select 'dim_products' as source, sum(items_value) as revenue from {{ ref('dim_products') }}
+    select
+        'dim_products' as dimension,
+        sum(items_value) as revenue
+    from {{ ref('dim_products') }}
 )
 
 select
-    dims.source,
+    dims.dimension,
     dims.revenue,
     truth.revenue as expected
 from dims

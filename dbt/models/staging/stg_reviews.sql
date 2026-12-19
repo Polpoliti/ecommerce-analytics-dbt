@@ -10,5 +10,5 @@ select
 from {{ source('olist', 'olist_order_reviews_dataset') }}
 qualify row_number() over (
     partition by order_id
-    order by review_answer_timestamp desc, review_id
+    order by review_answer_timestamp desc, review_id asc
 ) = 1

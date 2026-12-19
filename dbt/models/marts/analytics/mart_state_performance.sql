@@ -10,6 +10,7 @@ select
     avg(is_late::int) as late_share,
     avg(review_score) as avg_review_score
 from {{ ref('fct_orders') }}
-where is_valid
+where
+    is_valid
     and purchase_month between '{{ var("analysis_start") }}' and '{{ var("analysis_end") }}'
 group by customer_state

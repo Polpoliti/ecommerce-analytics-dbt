@@ -1,9 +1,14 @@
 -- Grain: one row per product category. Compares Jan-Aug 2018 with Jan-Aug 2017
 -- so that growth is not driven by seasonality.
 with items as (
-    select category, order_id, price, purchase_month
+    select
+        category,
+        order_id,
+        price,
+        purchase_month
     from {{ ref('fct_order_items') }}
-    where is_valid
+    where
+        is_valid
         and purchase_month between '{{ var("analysis_start") }}' and '{{ var("analysis_end") }}'
 )
 

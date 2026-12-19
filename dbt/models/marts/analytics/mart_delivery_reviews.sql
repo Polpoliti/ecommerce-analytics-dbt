@@ -14,7 +14,8 @@ with orders as (
             else '7. 15+ days late'
         end as delay_bucket
     from {{ ref('fct_orders') }}
-    where order_status = 'delivered'
+    where
+        order_status = 'delivered'
         and delivered_at is not null
         and review_score is not null
         and purchase_month between '{{ var("analysis_start") }}' and '{{ var("analysis_end") }}'

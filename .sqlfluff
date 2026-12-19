@@ -1,0 +1,23 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+max_line_length = 110
+# Aliases like "count(*) as orders" read clearly in analytics SQL.
+exclude_rules = AM04, ST06
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = dbt/macros
+
+[sqlfluff:templater:jinja:context]
+analysis_start = 2017-01-01
+analysis_end = 2018-08-31
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower

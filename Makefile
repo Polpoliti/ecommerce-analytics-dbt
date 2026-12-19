@@ -37,13 +37,15 @@ run:  ## Start the dashboard on http://localhost:8501
 test:  ## Run the Python tests
 	uv run pytest
 
-lint:  ## Lint and check formatting
+lint:  ## Lint and check formatting (Python and SQL)
 	uv run ruff check .
 	uv run ruff format --check .
+	uv run sqlfluff lint dbt/models dbt/tests
 
 format:  ## Auto-fix lint and formatting
 	uv run ruff check --fix .
 	uv run ruff format .
+	uv run sqlfluff fix dbt/models dbt/tests
 
 clean:  ## Remove the warehouse and dbt build outputs
 	rm -rf warehouse/*.duckdb dbt/target dbt/logs

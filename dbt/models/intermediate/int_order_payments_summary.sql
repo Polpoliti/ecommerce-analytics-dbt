@@ -5,7 +5,7 @@ with ranked as (
         payment_type,
         amount,
         installments,
-        row_number() over (partition by order_id order by amount desc, payment_sequential) as rn
+        row_number() over (partition by order_id order by amount desc, payment_sequential asc) as rn
     from {{ ref('stg_payments') }}
 )
 
