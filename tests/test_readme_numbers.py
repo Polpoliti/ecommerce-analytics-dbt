@@ -91,3 +91,17 @@ def test_ab_table_matches_the_results_file():
     ]
     missing = [text for text in expected if text not in README]
     assert not missing, f"README is out of date: {missing}"
+
+
+def test_model_and_test_counts_match_the_dbt_project():
+    from ecommerce.project_stats import count_models, count_tests
+
+    models, tests = count_models(), count_tests()
+    expected = [
+        f"builds {sum(models.values())} models in four layers",
+        f"runs {tests['data']} data tests and {tests['unit']} unit tests",
+        f"staging<br/>{models['staging']} views",
+        f"intermediate<br/>{models['intermediate']} views",
+    ]
+    missing = [text for text in expected if text not in README]
+    assert not missing, f"README is out of date: {missing}"

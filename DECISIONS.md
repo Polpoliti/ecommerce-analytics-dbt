@@ -130,3 +130,63 @@ Each entry records what was decided, the alternatives considered, and why.
   deploys the single-file site to GitHub Pages.
 - **Why:** Reviewers can browse the models, tests and lineage graph without cloning
   anything. The static single file needs no server.
+
+## 17. Column contracts on the core star schema
+
+- **Decision:** The five core tables (`fct_orders`, `fct_order_items`, `dim_customers`,
+  `dim_products`, `dim_sellers`) declare `contract: enforced` with a `data_type` per column.
+- **Alternatives:** Rely on data tests only, or enforce contracts on every model.
+- **Why:** The core tables are the interface the analytics marts and any future consumer
+  build on, so a renamed column or a changed type should fail the build, not surface later
+  as a broken chart. Staging and intermediate models change often and are internal, so a
+  contract there would add friction without protecting a consumer.
+
+## 18. Unit tests for the two definitions most likely to be broken silently
+
+- **Decision:** dbt unit tests on fixed inputs for the late-delivery flag
+  (`int_orders_enriched`) and the RFM frequency score (`mart_customer_rfm`).
+- **Why:** Data tests check the shape of whatever the data happens to contain. A unit test
+  checks the logic on hand-picked edge cases (delivered on the estimated date, one order vs.
+  two), so a change to the definition fails even if the real data still passes every range
+  check.
+
+## 19. Every model column documented, checked in CI
+
+- **Decision:** Every column of every model has a description. Definitions used in several
+  models (revenue, late, customer) are written once as doc blocks in `models/docs.md`.
+  `make docs-check` compares the dbt manifest with the warehouse catalog and fails on any
+  undocumented column; CI runs it after `dbt build`.
+- **Why:** The dbt docs site is the data dictionary for anyone using the marts. A check
+  keeps it complete as models change, instead of relying on review.
+
+## 20. Seller and product revenue checked against the order-item total
+
+- **Decision:** A singular test asserts that `dim_sellers` and `dim_products` revenue add up
+  to the `fct_order_items` total.
+- **Why:** Dimension roll-ups join through orders, and a join at the wrong grain repeats
+  values once per order. Writing this test exposed exactly that in an earlier version of
+  `dim_sellers`, which was rebuilt with separate CTEs for revenue and for order-level
+  metrics. The analytics marts and dashboard never read that column, so no reported number
+  changed.
+
+## 21. SQL style checked with sqlfluff
+
+- **Decision:** sqlfluff (DuckDB dialect, Jinja templater) runs in `make lint` and in CI.
+  `AM04` (`select *` in CTEs) and `ST06` (column order) are excluded.
+- **Why:** One consistent SQL style across 23 models, enforced by a tool rather than by
+  habit. The two excluded rules conflict with the import-CTE pattern used in staging.
+
+## 22. Dashboard charts: one axis per chart
+
+- **Decision:** Measures with different units (revenue and average order value; late share
+  and average review) are drawn as two stacked panels sharing a time axis, not one chart
+  with two y-axes. Colors were checked for color-blind safety and contrast.
+- **Why:** With two y-axes the apparent relationship between the lines depends on how each
+  axis is scaled, which is easy to misread.
+
+## 23. Keeping the free-tier dashboards awake
+
+- **Decision:** A scheduled GitHub Actions workflow opens both live dashboards every six
+  hours with a headless browser and wakes them if they are asleep.
+- **Why:** Streamlit Community Cloud puts idle apps to sleep, and a reviewer opening the link
+  would otherwise wait for a cold start. A scheduled visit is free and needs no secrets.
