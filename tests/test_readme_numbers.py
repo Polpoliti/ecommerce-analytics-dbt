@@ -24,3 +24,70 @@ def test_dashboard_summary_card_names_the_holm_p_value():
     summary = APP[APP.index('<div class="tag">Experiment</div>') :]
     summary = summary[: summary.index("</div>\n</div>")]
     assert 'holm_adjusted_p"]["retention_7"]' in summary
+
+
+def _exports():
+    import pandas as pd
+
+    data = ROOT / "app" / "data"
+    return {p.stem: pd.read_parquet(p) for p in data.glob("*.parquet")}
+
+
+def test_headline_business_numbers_match_the_exports():
+    import pandas as pd
+
+    e = _exports()
+    kpis = e["monthly_kpis"]
+    months = pd.to_datetime(kpis["purchase_month"])
+    revenue = float(kpis["revenue"].sum())
+    orders = int(kpis["orders"].sum())
+    jan_aug = kpis[months.dt.month <= 8].groupby(months.dt.year)["revenue"].sum()
+    yoy = float(jan_aug[2018] / jan_aug[2017] - 1)
+
+    rfm = e["rfm_segments"]
+    repeat = float(rfm.loc[rfm["segment"].str.startswith("Loyal"), "customer_share"].sum())
+
+    sellers = e["seller_concentration"]
+    half = float(sellers.loc[sellers["cumulative_share"] >= 0.5, "seller_percentile"].iloc[0])
+    eighty = float(sellers.loc[sellers["cumulative_share"] >= 0.8, "seller_percentile"].iloc[0])
+
+    delivery = e["delivery_reviews"]
+    late = delivery["delay_bucket"].str[0].astype(int) >= 4
+    low = delivery["orders"] * delivery["low_review_share"]
+
+    states = e["state_performance"].set_index("state")
+    top10 = float(e["category_revenue"].head(10)["revenue_share"].sum())
+
+    expected = [
+        f"{orders:,} valid orders",
+        f"R${revenue / 1e6:.1f}M",
+        f"{yoy:.0%} year over year",
+        f"Only **{repeat:.1%} of customers ever placed a second order**",
+        f"top {half:.0%} of {len(sellers):,} sellers generate half of all revenue",
+        f"top {eighty:.0%} generate 80%",
+        f"Only **{late_share(delivery, late):.1%} of orders arrive late",
+        f"they produce {float(low[late].sum() / low.sum()):.0%} of all 1-2 star reviews",
+        f"São Paulo state alone is {states.loc['SP', 'revenue_share']:.0%} of revenue",
+        f"The top 10 categories are {top10:.0%}",
+    ]
+    missing = [text for text in expected if text not in README]
+    assert not missing, f"README is out of date: {missing}"
+
+
+def late_share(delivery, late) -> float:
+    return float(delivery.loc[late, "order_share"].sum())
+
+
+def test_ab_table_matches_the_results_file():
+    r7 = AB["tests"][0]
+    n = AB["groups"]
+    expected = [
+        f"{r7['rate_control']:.2%}",
+        f"{r7['rate_treatment']:.2%}",
+        f"**{r7['diff'] * 100:.2f} pt** ({r7['ci_low'] * 100:.2f} to {r7['ci_high'] * 100:.2f})",
+        f"{n['n_control']:,} vs. {n['n_treatment']:,}",
+        f"{n['n_control'] + n['n_treatment']:,} players",
+        f"p = {AB['srm']['p_value']:.4f}",
+    ]
+    missing = [text for text in expected if text not in README]
+    assert not missing, f"README is out of date: {missing}"
