@@ -180,3 +180,10 @@ def test_state_delivery_claims_match_the_exports():
     assert list(top_two.index) == ["RJ", "BA"]
     sp_review = states.loc["SP", "avg_review_score"]
     assert (states.loc[["RJ", "BA", "CE"], "avg_review_score"] < sp_review).all()
+
+
+def test_decisions_state_share_matches_the_exports():
+    states = _exports()["state_performance"].set_index("state")
+    share = states.loc["SP", "orders"] / states["orders"].sum()
+    decisions = " ".join((ROOT / "DECISIONS.md").read_text().split())
+    assert f"only because it has {share:.0%} of all orders" in decisions
