@@ -155,6 +155,8 @@ def test_quality_section_and_decisions_use_the_project_counts():
 
 
 def test_dashboard_shows_the_holm_p_value_with_one_precision():
-    holm7 = [line for line in APP.splitlines() if "holm_adjusted_p" in line and "retention_7" in line]
+    holm7 = [
+        line for line in APP.splitlines() if "holm_adjusted_p" in line and "retention_7" in line
+    ]
     assert holm7, "the dashboard no longer shows the Holm-adjusted p-value"
     assert all(":.3f}" in line for line in holm7), holm7
