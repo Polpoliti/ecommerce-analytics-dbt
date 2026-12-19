@@ -105,3 +105,56 @@ def test_model_and_test_counts_match_the_dbt_project():
     ]
     missing = [text for text in expected if text not in README]
     assert not missing, f"README is out of date: {missing}"
+
+
+def test_secondary_ab_numbers_match_the_results_file():
+    r1 = AB["tests"][1]
+    holm = AB["holm_adjusted_p"]
+    rounds = AB["game_rounds"]
+    boot = AB["bootstrap_retention_7_ci"]
+    power = AB["power"]
+    peek = AB["peeking_false_positive_rate"]
+    expected = [
+        f"| 1-day retention | {r1['rate_control']:.2%} | {r1['rate_treatment']:.2%} | "
+        f"{r1['diff'] * 100:.2f} pt ({r1['ci_low'] * 100:.2f} to {r1['ci_high'] * 100:+.2f}) | "
+        f"{holm['retention_1']:.2f} |",
+        f"| Game rounds (median) | {rounds['median_control']:.0f} | "
+        f"{rounds['median_treatment']:.0f} | Mann-Whitney | {holm['sum_gamerounds']:.2f} |",
+        f"| {holm['retention_7']:.3f} |",
+        f"about {abs(AB['tests'][0]['relative_lift']):.0%} in relative terms",
+        f"({boot[0] * 100:.2f} to {boot[1] * 100:.2f} pt)",
+        f"detect a {power['mde_retention_7_at_80pct_power'] * 100:.2f}-point drop",
+        f"would need {power['n_per_group_for_half_pt_drop']:,} players per group",
+        f"from\n{peek['1']:.0%} to **{peek['20']:.0%}**",
+    ]
+    missing = [text for text in expected if text not in README]
+    assert not missing, f"README is out of date: {missing}"
+
+
+def test_seller_and_freight_numbers_match_the_exports():
+    e = _exports()
+    sellers = e["seller_concentration"]
+    top_half = int((sellers["cumulative_share"] < 0.5).sum()) + 1
+    states = e["state_performance"].set_index("state")["avg_freight_ratio"]
+    expected = [
+        f"top ~{round(top_half, -1)} sellers",
+        f"{states['BA']:.1%} in BA vs. {states['SP']:.1%} in SP",
+    ]
+    missing = [text for text in expected if text not in README]
+    assert not missing, f"README is out of date: {missing}"
+
+
+def test_quality_section_and_decisions_use_the_project_counts():
+    from ecommerce.project_stats import count_models, count_tests
+
+    models, tests = sum(count_models().values()), count_tests()
+    decisions = (ROOT / "DECISIONS.md").read_text()
+    assert f"**{tests['data']} data tests:**" in README
+    assert f"**{tests['unit']} unit tests**" in README
+    assert f"across {models} models" in decisions
+
+
+def test_dashboard_shows_the_holm_p_value_with_one_precision():
+    holm7 = [line for line in APP.splitlines() if "holm_adjusted_p" in line and "retention_7" in line]
+    assert holm7, "the dashboard no longer shows the Holm-adjusted p-value"
+    assert all(":.3f}" in line for line in holm7), holm7
