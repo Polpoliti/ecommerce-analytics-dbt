@@ -164,10 +164,11 @@ Each entry records what was decided, the alternatives considered, and why.
 - **Decision:** A singular test asserts that `dim_sellers` and `dim_products` revenue add up
   to the `fct_order_items` total.
 - **Why:** Dimension roll-ups join through orders, and a join at the wrong grain repeats
-  values once per order. Writing this test exposed exactly that in an earlier version of
-  `dim_sellers`, which was rebuilt with separate CTEs for revenue and for order-level
-  metrics. The analytics marts and dashboard never read that column, so no reported number
-  changed.
+  values once per order. An earlier version of `dim_sellers` did exactly that: a review of
+  the core models found its revenue column summing to far more than the order items. It was
+  rebuilt with separate CTEs for revenue and for order-level metrics, and the test now
+  guards against the same mistake in either dimension. The analytics marts and dashboard
+  never read that column, so no reported number changed.
 
 ## 21. SQL style checked with sqlfluff
 
@@ -193,3 +194,6 @@ Each entry records what was decided, the alternatives considered, and why.
   hours with a headless browser and wakes them if they are asleep.
 - **Why:** Streamlit Community Cloud puts idle apps to sleep, and a reviewer opening the link
   would otherwise wait for a cold start. A scheduled visit is free and needs no secrets.
+- **Limit:** GitHub disables scheduled workflows in a public repository after 60 days without
+  commits. After a quiet period it has to be re-enabled from the Actions tab (one click), or
+  a visitor may briefly see the wake-up page again.
