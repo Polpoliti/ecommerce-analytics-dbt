@@ -71,6 +71,19 @@ button[data-baseweb="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
           color: {MUTED}; font-size: 0.8rem; border-top: 1px solid #e5e7eb;
           padding-top: 0.9rem; margin-top: 2rem; }}
 .footer a {{ color: {ACCENT}; text-decoration: none; font-weight: 500; }}
+@media (max-width: 640px) {{
+  .block-container {{ padding-left: 0.8rem; padding-right: 0.8rem; padding-top: 1rem; }}
+  .hero {{ padding: 1.3rem 1.15rem; border-radius: 16px; }}
+  .hero h1 {{ font-size: 1.6rem; }}
+  .hero p {{ font-size: 0.95rem; }}
+  .hero-kpis {{ grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }}
+  .hero-kpi {{ padding: 0.6rem 0.75rem; min-width: 0; }}
+  .hero-kpi .v {{ font-size: 1.2rem; }}
+  .insights {{ grid-template-columns: 1fr; }}
+  .insight .big {{ font-size: 1.9rem; }}
+  div[data-baseweb="tab-list"] {{ overflow-x: auto; scrollbar-width: none; }}
+  button[data-baseweb="tab"] {{ min-height: 44px; }}
+}}
 </style>
 """,
     unsafe_allow_html=True,
