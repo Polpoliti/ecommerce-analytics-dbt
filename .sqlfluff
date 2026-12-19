@@ -2,7 +2,8 @@
 dialect = duckdb
 templater = jinja
 max_line_length = 110
-# Aliases like "count(*) as orders" read clearly in analytics SQL.
+# AM04: two core models select * from an upstream CTE on purpose.
+# ST06: columns stay in the order a reader of the mart expects, not wildcards-first.
 exclude_rules = AM04, ST06
 
 [sqlfluff:templater:jinja]

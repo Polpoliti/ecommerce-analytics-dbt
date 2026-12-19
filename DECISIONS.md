@@ -172,9 +172,12 @@ Each entry records what was decided, the alternatives considered, and why.
 ## 21. SQL style checked with sqlfluff
 
 - **Decision:** sqlfluff (DuckDB dialect, Jinja templater) runs in `make lint` and in CI.
-  `AM04` (`select *` in CTEs) and `ST06` (column order) are excluded.
+  Two rules are excluded: `AM04`, which flags `select *` (`fct_orders` and `dim_customers`
+  pass through all columns of an upstream CTE on purpose, and their contracts pin the
+  result), and `ST06`, which wants wildcards and plain columns before calculated ones (the
+  marts keep columns in the order a reader expects).
 - **Why:** One consistent SQL style across 23 models, enforced by a tool rather than by
-  habit. The two excluded rules conflict with the import-CTE pattern used in staging.
+  habit.
 
 ## 22. Dashboard charts: one axis per chart
 
