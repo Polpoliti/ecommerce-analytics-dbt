@@ -7,6 +7,7 @@ the A/B results in ``reports/ab_results.json``, so it runs without the warehouse
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -15,73 +16,158 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from ecommerce.project_stats import count_models, count_tests  # noqa: E402
+
 DATA = ROOT / "app" / "data"
 REPO_URL = "https://github.com/Polpoliti/ecommerce-analytics-dbt"
 
-NAVY = "#0f2a44"
-INK, MUTED, ACCENT, SOFT = "#1f2937", "#6b7280", "#1e4e79", "#c7d7e8"
-GOOD, BAD, GRID = "#2f855a", "#c05621", "#eef1f5"
-# Chart series colours, validated for colour-blind separation and contrast.
+DOCS_URL = "https://polpoliti.github.io/ecommerce-analytics-dbt/"
+
+# Design tokens shared with the housing-price project: Swiss-minimal analytics palette,
+# IBM Plex Sans, tabular figures for numbers.
+NAVY = "#0F172A"
+INK, MUTED, ACCENT, SOFT = "#0F172A", "#475569", "#1E40AF", "#BFDBFE"
+LINE, PAGE, GRID = "#E2E8F0", "#F8FAFC", "#eef1f5"
+# Chart series colours, validated for colour-blind separation and contrast:
+# blue = the normal case / a series, red = late, worse or the risky option.
 SERIES, ALERT = "#257de0", "#ec4647"
-FONT = "Inter, -apple-system, Segoe UI, sans-serif"
+GOOD, BAD = "#2f855a", ALERT  # GOOD is only used for text (4.6:1 on white)
+FONT = "'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif"
+
+# Lucide icons (ISC licence), inlined so the page needs no icon font.
+ICONS = {
+    "cart": '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>'
+    '<path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    "layers": '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 '
+    '1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>'
+    '<path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    "check": '<path d="M20 6 9 17l-5-5"/>',
+}
+
+
+def icon(name: str, size: int = 18) -> str:
+    """Return an inline, decorative (aria-hidden) SVG icon."""
+    return (
+        f'<svg class="icon" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+        f'aria-hidden="true">{ICONS[name]}</svg>'
+    )
+
+
+MODELS = count_models()
+TESTS = count_tests()
 
 st.set_page_config(page_title="Olist E-commerce Analytics", page_icon="📦", layout="wide")
 st.markdown(
     f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html, body, [class*="css"], .stMarkdown, button, input {{ font-family: {FONT}; }}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+html, body, .stApp div, .stApp p, .stApp label, .stApp li, .stApp a, .stApp h1, .stApp h2,
+.stApp h3, .stApp h4, .stApp button, .stApp input, .stApp textarea {{ font-family: {FONT}; }}
 #MainMenu, footer, header[data-testid="stHeader"] {{ visibility: hidden; height: 0; }}
-.block-container {{ padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1200px; }}
+.stApp {{ background: {PAGE}; }}
+.block-container {{ padding-top: 1.4rem; padding-bottom: 2rem; max-width: 1200px; }}
+.icon {{ display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }}
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {{
+  outline: 2px solid {ACCENT}; outline-offset: 2px; border-radius: 6px; }}
 
-.hero {{ background: linear-gradient(135deg, {NAVY} 0%, #1e4e79 100%); border-radius: 18px;
-        padding: 1.9rem 2.1rem 1.6rem 2.1rem; color: #fff; margin-bottom: 1.4rem; }}
-.eyebrow {{ font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
-           color: #9fc3e6; font-weight: 600; }}
-.hero h1 {{ color: #fff; font-size: 2.1rem; font-weight: 800; margin: 0.25rem 0 0.4rem 0;
-           padding: 0; letter-spacing: -0.02em; }}
-.hero p {{ color: #d6e4f2; font-size: 1.0rem; margin: 0 0 1.3rem 0; max-width: 820px; }}
-.hero-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; }}
-.hero-kpi {{ background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 12px; padding: 0.75rem 0.95rem; }}
-.hero-kpi .k {{ font-size: 0.72rem; color: #9fc3e6; text-transform: uppercase;
+.nav {{ display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+       flex-wrap: wrap; margin-bottom: 0.9rem; }}
+.nav .brand {{ display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 700;
+              color: {NAVY}; font-size: 1.02rem; }}
+.nav .brand .mark {{ display: inline-grid; place-items: center; width: 30px; height: 30px;
+                    border-radius: 8px; background: {NAVY}; color: #fff; }}
+.nav .links {{ display: flex; gap: 0.3rem; flex-wrap: wrap; }}
+.nav .links a {{ color: {MUTED}; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+                padding: 0.35rem 0.6rem; border-radius: 8px; transition: all 180ms ease; }}
+.nav .links a:hover {{ color: {ACCENT}; background: #EFF6FF; }}
+
+.hero {{ position: relative; overflow: hidden; border-radius: 20px; color: #fff;
+        padding: 2rem 2.2rem 1.6rem 2.2rem; margin-bottom: 1.3rem;
+        background:
+          linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+          linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+          radial-gradient(120% 140% at 100% 0%, #1E40AF 0%, {NAVY} 60%); }}
+.eyebrow {{ font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+           color: #BFDBFE; font-weight: 600; }}
+.hero h1 {{ color: #fff; font-size: 2.3rem; font-weight: 700; margin: 0.35rem 0 0.45rem 0;
+           padding: 0; letter-spacing: -0.02em; line-height: 1.15; }}
+.hero p {{ color: #CBD5E1; font-size: 1.02rem; line-height: 1.6; margin: 0 0 1.3rem 0;
+          max-width: 820px; }}
+.hero-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }}
+.hero-kpi {{ background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 0.8rem 1rem; }}
+.hero-kpi .k {{ font-size: 0.75rem; color: #BFDBFE; text-transform: uppercase;
                letter-spacing: 0.06em; font-weight: 600; }}
-.hero-kpi .v {{ font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.3; }}
-.hero-kpi .s {{ font-size: 0.75rem; color: #b9cfe4; }}
+.hero-kpi .v {{ font-size: 1.55rem; font-weight: 700; color: #fff; line-height: 1.3;
+               font-variant-numeric: tabular-nums; }}
+.hero-kpi .s {{ font-size: 0.78rem; color: #CBD5E1; }}
 
 .insights {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 0.6rem; }}
-.insight {{ border: 1px solid #e5e7eb; border-radius: 14px; padding: 1.2rem 1.35rem;
-           background: #fff; }}
-.insight .tag {{ font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+.insight {{ border: 1px solid {LINE}; border-radius: 14px; padding: 1.2rem 1.35rem;
+           background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
+.insight .tag {{ font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
                 text-transform: uppercase; color: {ACCENT}; }}
-.insight .big {{ font-size: 2.3rem; font-weight: 800; color: {INK}; line-height: 1.15;
-                margin-top: 0.3rem; letter-spacing: -0.02em; }}
+.insight .big {{ font-size: 2.3rem; font-weight: 700; color: {INK}; line-height: 1.15;
+                margin-top: 0.3rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }}
 .insight .head {{ font-size: 1.0rem; font-weight: 600; color: {INK}; margin: 0.25rem 0 0.4rem 0; }}
-.insight .body {{ font-size: 0.88rem; color: {MUTED}; line-height: 1.5; }}
-.insight .act {{ margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed #e5e7eb;
-                font-size: 0.88rem; color: {INK}; }}
+.insight .body {{ font-size: 0.9rem; color: {MUTED}; line-height: 1.55; }}
+.insight .act {{ margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed {LINE};
+                font-size: 0.9rem; color: {INK}; }}
 .insight .act b {{ color: {GOOD}; }}
 
-.finding {{ border-left: 4px solid {ACCENT}; background: #f6f9fc; border-radius: 0 12px 12px 0;
-           padding: 0.85rem 1.15rem; margin: 0.6rem 0 1.0rem 0; color: {INK}; line-height: 1.55; }}
+.finding {{ border-left: 4px solid {ACCENT}; background: #EFF6FF; border-radius: 0 12px 12px 0;
+           padding: 0.85rem 1.15rem; margin: 0.6rem 0 1.0rem 0; color: {INK}; line-height: 1.6; }}
 .card-title {{ font-weight: 600; color: {INK}; font-size: 0.98rem; margin-bottom: 0.1rem; }}
-.card-sub {{ color: {MUTED}; font-size: 0.82rem; margin-bottom: 0.3rem; }}
-.note {{ color: {MUTED}; font-size: 0.8rem; line-height: 1.45; }}
-div[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius: 14px; border-color: #e5e7eb; }}
+.card-sub {{ color: {MUTED}; font-size: 0.85rem; margin-bottom: 0.3rem; }}
+.note {{ color: {MUTED}; font-size: 0.82rem; line-height: 1.5; }}
+div[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius: 14px; border-color: {LINE};
+  background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }}
 button[data-baseweb="tab"] p {{ font-size: 0.95rem; font-weight: 500; }}
 .footer {{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
-          color: {MUTED}; font-size: 0.8rem; border-top: 1px solid #e5e7eb;
+          color: {MUTED}; font-size: 0.82rem; border-top: 1px solid {LINE};
           padding-top: 0.9rem; margin-top: 2rem; }}
 .footer a {{ color: {ACCENT}; text-decoration: none; font-weight: 500; }}
+
+.layers {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;
+           margin: 0.4rem 0 1rem; }}
+.layer {{ background: #fff; border: 1px solid {LINE}; border-radius: 14px; padding: 0.9rem 1rem; }}
+.layer .n {{ font-size: 1.6rem; font-weight: 700; color: {INK};
+            font-variant-numeric: tabular-nums; }}
+.layer .k {{ font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase; color: {ACCENT}; }}
+.layer .d {{ font-size: 0.85rem; color: {MUTED}; line-height: 1.45; margin-top: 0.2rem; }}
+.star {{ display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0.75rem; align-items: center; }}
+.star .col {{ display: grid; gap: 0.75rem; }}
+.entity {{ background: #fff; border: 1px solid {LINE}; border-radius: 12px;
+           padding: 0.75rem 0.9rem; }}
+.entity.fact {{ border: 2px solid {ACCENT}; background: #EFF6FF; }}
+.entity .t {{ font-weight: 700; color: {INK}; font-size: 0.9rem;
+             font-family: ui-monospace, 'SFMono-Regular', monospace; }}
+.entity .g {{ font-size: 0.8rem; color: {MUTED}; margin-top: 0.15rem; }}
+.entity .c {{ font-size: 0.8rem; color: {INK}; margin-top: 0.4rem; line-height: 1.5;
+             font-family: ui-monospace, 'SFMono-Regular', monospace; }}
+.checks {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem 1.2rem;
+           margin: 0.3rem 0; }}
+.checks div {{ display: flex; gap: 0.5rem; color: {INK}; font-size: 0.9rem; line-height: 1.45; }}
+.checks .icon {{ color: {GOOD}; margin-top: 0.1rem; }}
+@media (prefers-reduced-motion: reduce) {{
+  *, *::before, *::after {{ transition: none !important; }}
+}}
 @media (max-width: 640px) {{
   .block-container {{ padding-left: 0.8rem; padding-right: 0.8rem; padding-top: 1rem; }}
   .hero {{ padding: 1.3rem 1.15rem; border-radius: 16px; }}
-  .hero h1 {{ font-size: 1.6rem; }}
+  .hero h1 {{ font-size: 1.7rem; }}
   .hero p {{ font-size: 0.95rem; }}
   .hero-kpis {{ grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }}
   .hero-kpi {{ padding: 0.6rem 0.75rem; min-width: 0; }}
   .hero-kpi .v {{ font-size: 1.2rem; }}
   .insights {{ grid-template-columns: 1fr; }}
+  .layers {{ grid-template-columns: repeat(2, 1fr); }}
+  .star {{ grid-template-columns: 1fr; }}
+  .checks {{ grid-template-columns: 1fr; }}
+  .nav .links a {{ min-height: 44px; display: inline-flex; align-items: center; }}
   .insight .big {{ font-size: 1.9rem; }}
   div[data-baseweb="tab-list"] {{ overflow-x: auto; scrollbar-width: none; }}
   button[data-baseweb="tab"] {{ min-height: 44px; }}
@@ -203,12 +289,21 @@ top_sellers = round(p50 * len(sellers), -1)
 late_order_share = float(late_any["order_share"].sum())
 r7, r1 = ab["tests"]
 
-# --- Hero -------------------------------------------------------------------------
+# --- Navigation and hero ----------------------------------------------------------
+
+st.markdown(
+    f"""<div class="nav"><span class="brand"><span class="mark">{icon("cart", 17)}</span>
+Olist Analytics</span><span class="links">
+<a href="{REPO_URL}" target="_blank">Code</a>
+<a href="{DOCS_URL}" target="_blank">dbt docs</a>
+<a href="{REPO_URL}/blob/main/DECISIONS.md" target="_blank">Decisions</a></span></div>""",
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     f"""
 <div class="hero">
-  <div class="eyebrow">Analytics engineering · dbt + DuckDB · 91 data tests</div>
+  <div class="eyebrow">Analytics engineering · dbt + DuckDB · {TESTS["data"]} data tests</div>
   <h1>Olist E-commerce Analytics</h1>
   <p>What drives revenue and customer satisfaction at a Brazilian online marketplace:
   {orders:,.0f} orders from January 2017 to August 2018, modelled into a tested star schema.</p>
@@ -231,7 +326,15 @@ st.markdown(
 )
 
 tabs = st.tabs(
-    ["Summary", "Growth", "Delivery & reviews", "Customers", "Revenue drivers", "A/B test"]
+    [
+        "Summary",
+        "Growth",
+        "Delivery & reviews",
+        "Customers",
+        "Revenue drivers",
+        "A/B test",
+        "Data model",
+    ]
 )
 
 # --- Summary ----------------------------------------------------------------------
@@ -346,7 +449,7 @@ with tabs[2]:
         f"<b>{weighted(late, 'low_review_share'):.0%}</b> of the time."
     )
     labels = delivery["delay_bucket"].str[3:].str.replace(" days ", " days<br>", regex=False)
-    colors = [GOOD if n <= 3 else BAD for n in bucket_no]
+    colors = [SERIES if n <= 3 else ALERT for n in bucket_no]
     left, right = st.columns(2, gap="medium")
     with left, st.container(border=True):
         card_header("Average review by delivery timing", "Compared with the promised date")
@@ -445,7 +548,7 @@ with tabs[3]:
                 z=grid.values * 100,
                 x=[f"M{c}" for c in grid.columns],
                 y=grid.index,
-                colorscale=[[0, "#f6f9fc"], [1, ACCENT]],
+                colorscale=[[0, "#EFF6FF"], [1, ACCENT]],
                 zmin=0,
                 zmax=0.8,
                 xgap=2,
@@ -506,7 +609,7 @@ with tabs[4]:
                 y=top["category"].str.replace("_", " ").str.capitalize(),
                 x=top["revenue"],
                 orientation="h",
-                marker_color=[GOOD if g >= 1 else SOFT for g in top["yoy_growth"]],
+                marker_color=[SERIES if g >= 1 else SOFT for g in top["yoy_growth"]],
                 text=[f"{g:+.0%}" for g in top["yoy_growth"]],
                 textposition="outside",
                 cliponaxis=False,
@@ -531,7 +634,7 @@ with tabs[4]:
                 y=sellers["cumulative_share"],
                 mode="lines",
                 fill="tozeroy",
-                fillcolor="rgba(30,78,121,0.08)",
+                fillcolor="rgba(30,64,175,0.08)",
                 line={"color": ACCENT, "width": 3},
                 hovertemplate="Top %{x:.0%} of sellers: %{y:.0%} of revenue<extra></extra>",
             )
@@ -643,6 +746,97 @@ drop needs {pw["n_per_group_for_1pt_drop"]:,} players per group; a 0.5-point dro
 inflates the chance that one of them looks significant by luck.
 """
         )
+
+
+# --- Data model -------------------------------------------------------------------
+
+SQL_EXAMPLE = ROOT / "dbt" / "models" / "marts" / "analytics" / "mart_cohort_retention.sql"
+
+with tabs[6]:
+    finding(
+        "Every number on this page comes from a dbt project on DuckDB: raw CSVs are cleaned "
+        "in staging, joined once in intermediate models, modelled as a star schema, and "
+        "summarised in one analytics mart per business question."
+    )
+    layers = [
+        ("Staging", MODELS["staging"], "views", "One per source table: rename, cast, deduplicate."),
+        (
+            "Intermediate",
+            MODELS["intermediate"],
+            "views",
+            "Items and payments rolled up to orders.",
+        ),
+        ("Core", MODELS["core"], "tables", "Star schema with enforced column contracts."),
+        ("Analytics", MODELS["analytics"], "tables", "One mart per business question."),
+    ]
+    st.markdown(
+        '<div class="layers">'
+        + "".join(
+            f'<div class="layer"><div class="k">{name}</div><div class="n">{n}</div>'
+            f'<div class="d">{kind} · {text}</div></div>'
+            for name, n, kind, text in layers
+        )
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+    def entity(name: str, grain: str, columns: str, fact: bool = False) -> str:
+        """One table card in the star-schema diagram."""
+        css = "entity fact" if fact else "entity"
+        return (
+            f'<div class="{css}"><div class="t">{name}</div><div class="g">{grain}</div>'
+            f'<div class="c">{columns}</div></div>'
+        )
+
+    left, right = st.columns([1.35, 1], gap="medium")
+    with left, st.container(border=True):
+        card_header("Core star schema", "Two fact tables at order and item grain, three dimensions")
+        st.markdown(
+            '<div class="star"><div class="col">'
+            + entity("dim_customers", "one row per person", "customer_unique_id<br>state")
+            + entity("dim_products", "one row per product", "product_id<br>category")
+            + '</div><div class="col">'
+            + entity(
+                "fct_orders",
+                "one row per order",
+                "order_id<br>customer_unique_id<br>items_value<br>"
+                "review_score<br>delay_days<br>is_late",
+                fact=True,
+            )
+            + entity(
+                "fct_order_items",
+                "one row per item",
+                "order_id<br>order_item_id<br>product_id<br>seller_id<br>price",
+                fact=True,
+            )
+            + '</div><div class="col">'
+            + entity("dim_sellers", "one row per seller", "seller_id<br>state")
+            + "</div></div>",
+            unsafe_allow_html=True,
+        )
+    with right, st.container(border=True):
+        card_header("How the data is checked", "Run on every push by GitHub Actions")
+        checks = [
+            f"{TESTS['data']} dbt data tests: keys, relationships, ranges, accepted values",
+            f"{TESTS['unit']} dbt unit tests pin the late-delivery and RFM definitions",
+            "Revenue reconciles across months, categories, states and dimensions",
+            "Enforced contracts on the core tables' column names and types",
+            "Every column documented; CI fails on an undocumented one",
+            "SQL linted with sqlfluff, Python with ruff",
+        ]
+        st.markdown(
+            '<div class="checks" style="grid-template-columns: 1fr">'
+            + "".join(f"<div>{icon('check', 16)}<span>{c}</span></div>" for c in checks)
+            + "</div>",
+            unsafe_allow_html=True,
+        )
+        note(f'Browse every model, column and test in the <a href="{DOCS_URL}">dbt docs</a>.')
+    with st.container(border=True):
+        card_header(
+            "Example model: monthly cohort retention",
+            "dbt SQL behind the cohort heatmap in the Customers tab",
+        )
+        st.code(SQL_EXAMPLE.read_text(), language="sql")
 
 st.markdown(
     f"""
