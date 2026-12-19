@@ -668,7 +668,7 @@ with tabs[5]:
         f"Moving the gate to level 40 <b>lowered 7-day retention</b> from {r7['rate_control']:.1%} "
         f"to {r7['rate_treatment']:.1%} ({r7['diff'] * 100:+.2f} points, 95% CI "
         f"{r7['ci_low'] * 100:+.2f} to {r7['ci_high'] * 100:+.2f}; p = {r7['p_value']:.4f}, "
-        f"{ab['holm_adjusted_p']['retention_7']:.4f} after Holm correction). Keep the gate at 30."
+        f"{ab['holm_adjusted_p']['retention_7']:.3f} after Holm correction). Keep the gate at 30."
         f"<br><b>Caveat:</b> the groups are {ab['groups']['n_control']:,} vs. "
         f"{ab['groups']['n_treatment']:,}, a sample ratio mismatch (p = {srm['p_value']:.4f}). "
         "Before shipping, the assignment logs should be checked."
