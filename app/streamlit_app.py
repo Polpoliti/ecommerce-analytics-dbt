@@ -21,6 +21,8 @@ REPO_URL = "https://github.com/Polpoliti/ecommerce-analytics-dbt"
 NAVY = "#0f2a44"
 INK, MUTED, ACCENT, SOFT = "#1f2937", "#6b7280", "#1e4e79", "#c7d7e8"
 GOOD, BAD, GRID = "#2f855a", "#c05621", "#eef1f5"
+# Chart series colours, validated for colour-blind separation and contrast.
+SERIES, ALERT = "#257de0", "#ec4647"
 FONT = "Inter, -apple-system, Segoe UI, sans-serif"
 
 st.set_page_config(page_title="Olist E-commerce Analytics", page_icon="📦", layout="wide")
@@ -148,6 +150,17 @@ def brl(value: float) -> str:
     if value >= 1e6:
         return f"R${value / 1e6:.1f}M"
     return f"R${value / 1e3:.0f}K" if value >= 1e4 else f"R${value:,.0f}"
+
+
+def stacked(titles: tuple[str, str], height: int) -> go.Figure:
+    """Two panels on one shared time axis, used instead of a dual-axis chart."""
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.14, subplot_titles=titles
+    )
+    fig.update_annotations(font={"size": 12.5, "color": MUTED}, x=0, xanchor="left")
+    style(fig, height)
+    fig.update_layout(margin={"l": 8, "r": 16, "t": 28, "b": 8})
+    return fig
 
 
 def chart(fig: go.Figure, height: int = 340) -> None:
@@ -281,22 +294,26 @@ with tabs[1]:
         card_header(
             "Monthly revenue and average order value", "Valid orders, item prices excluding freight"
         )
-        fig = make_subplots(specs=[[{"secondary_y": True}]])
+        fig = stacked(("Revenue per month", "Average order value"), 440)
         fig.add_bar(
             x=kpis["purchase_month"],
             y=kpis["revenue"],
-            marker_color=SOFT,
+            marker_color=SERIES,
             name="Revenue",
             hovertemplate="%{x|%b %Y}: R$%{y:,.0f}<extra></extra>",
+            row=1,
+            col=1,
         )
         fig.add_scatter(
             x=kpis["purchase_month"],
             y=kpis["avg_order_value"],
             mode="lines+markers",
-            line={"color": ACCENT, "width": 2.5},
+            line={"color": SERIES, "width": 2},
+            marker={"size": 8},
             name="Avg order value",
-            secondary_y=True,
-            hovertemplate="%{x|%b %Y}: AOV R$%{y:.0f}<extra></extra>",
+            hovertemplate="%{x|%b %Y}: R$%{y:.0f}<extra></extra>",
+            row=2,
+            col=1,
         )
         peak = kpis.loc[kpis["revenue"].idxmax()]
         fig.add_annotation(
@@ -306,19 +323,11 @@ with tabs[1]:
             showarrow=False,
             yshift=12,
             font={"color": MUTED},
+            row=1,
+            col=1,
         )
-        fig.update_yaxes(tickprefix="R$", tickformat="~s", secondary_y=False)
-        fig.update_yaxes(
-            tickprefix="R$",
-            range=[0, 200],
-            tickmode="linear",
-            dtick=50,
-            showgrid=False,
-            secondary_y=True,
-            title="Avg order value",
-        )
-        style(fig, 380)
-        fig.update_layout(showlegend=True, legend={"orientation": "h", "y": 1.08, "x": 0})
+        fig.update_yaxes(tickprefix="R$", tickformat="~s", row=1, col=1)
+        fig.update_yaxes(tickprefix="R$", range=[0, 200], dtick=50, row=2, col=1)
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         aov = kpis["avg_order_value"]
         note(
@@ -356,29 +365,29 @@ with tabs[2]:
         chart(fig, 330)
     with right, st.container(border=True):
         card_header("Late deliveries drag the monthly review score", "Share late vs. avg review")
-        fig = make_subplots(specs=[[{"secondary_y": True}]])
+        fig = stacked(("Share of orders delivered late", "Average review score"), 330)
         fig.add_bar(
             x=kpis["purchase_month"],
             y=kpis["late_share"],
-            marker_color="#f3c9ad",
+            marker_color=ALERT,
             name="Late share",
             hovertemplate="%{x|%b %Y}: %{y:.1%} late<extra></extra>",
+            row=1,
+            col=1,
         )
         fig.add_scatter(
             x=kpis["purchase_month"],
             y=kpis["avg_review_score"],
             mode="lines+markers",
-            line={"color": ACCENT, "width": 2.5},
+            line={"color": SERIES, "width": 2},
+            marker={"size": 8},
             name="Avg review",
-            secondary_y=True,
             hovertemplate="%{x|%b %Y}: %{y:.2f} stars<extra></extra>",
+            row=2,
+            col=1,
         )
-        fig.update_yaxes(tickformat=".0%", range=[0, 0.3], secondary_y=False)
-        fig.update_yaxes(
-            range=[3.5, 4.5], tickmode="linear", dtick=0.25, showgrid=False, secondary_y=True
-        )
-        style(fig, 330)
-        fig.update_layout(showlegend=True, legend={"orientation": "h", "y": 1.1, "x": 0})
+        fig.update_yaxes(tickformat=".0%", range=[0, 0.25], dtick=0.1, row=1, col=1)
+        fig.update_yaxes(range=[3.5, 4.5], dtick=0.5, row=2, col=1)
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     with st.container(border=True):
         card_header(
