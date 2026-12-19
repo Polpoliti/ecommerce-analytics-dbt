@@ -1,0 +1,29 @@
+name: Keep dashboards awake
+
+# Streamlit Community Cloud hibernates apps that get no visitors for a while, so the
+# public links would first show a "wake up" page. Visiting both apps on a schedule
+# keeps them ready.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install a headless browser
+        run: uv run --no-project --with playwright playwright install --with-deps chromium
+      - name: Visit the dashboards
+        run: >
+          uv run --no-project --with playwright python scripts/keep_awake.py
+          https://ecommerce-analytics-pol.streamlit.app/
+          https://israel-apartment-prices.streamlit.app/
