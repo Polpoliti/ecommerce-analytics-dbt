@@ -5,63 +5,88 @@ models:
     description: >
       One row per order. `is_valid` excludes canceled and unavailable orders; revenue metrics
       in the analytics layer use valid orders only.
+    config:
+      contract: {enforced: true}
     columns:
       - name: order_id
+        data_type: varchar
         description: Primary key.
         data_tests: [unique, not_null]
       - name: customer_unique_id
+        data_type: varchar
         description: The person who placed the order (Olist issues a new customer_id per order).
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('dim_customers'), field: customer_unique_id}
       - name: customer_state
+        data_type: varchar
         description: "{{ doc('customer_state') }}"
       - name: order_status
+        data_type: varchar
         description: "{{ doc('order_status') }}"
       - name: is_valid
+        data_type: boolean
         description: "{{ doc('is_valid') }}"
       - name: purchased_at
+        data_type: timestamp
         description: "{{ doc('purchased_at') }}"
         data_tests: [not_null]
       - name: purchase_month
+        data_type: date
         description: "{{ doc('purchase_month') }}"
       - name: approved_at
+        data_type: timestamp
         description: "{{ doc('approved_at') }}"
       - name: shipped_at
+        data_type: timestamp
         description: "{{ doc('shipped_at') }}"
       - name: delivered_at
+        data_type: timestamp
         description: "{{ doc('delivered_at') }}"
       - name: estimated_delivery_at
+        data_type: timestamp
         description: "{{ doc('estimated_delivery_at') }}"
       - name: item_count
+        data_type: bigint
         description: "{{ doc('item_count') }}"
       - name: distinct_sellers
+        data_type: bigint
         description: "{{ doc('distinct_sellers') }}"
       - name: items_value
+        data_type: decimal(38,2)
         description: Sum of item prices, excluding freight.
         data_tests: [non_negative]
       - name: freight_value
+        data_type: decimal(38,2)
         description: "{{ doc('freight_value') }}"
       - name: payment_total
+        data_type: decimal(38,2)
         description: "{{ doc('payment_total') }}"
       - name: main_payment_type
+        data_type: varchar
         description: "{{ doc('main_payment_type') }}"
       - name: max_installments
+        data_type: bigint
         description: "{{ doc('max_installments') }}"
       - name: review_score
+        data_type: bigint
         description: "{{ doc('review_score') }}"
         data_tests:
           - between:
               arguments: {min_value: 1, max_value: 5}
       - name: review_has_comment
+        data_type: boolean
         description: "{{ doc('review_has_comment') }}"
       - name: delivery_days
+        data_type: bigint
         description: Calendar days from purchase to delivery.
         data_tests: [non_negative]
       - name: delay_days
+        data_type: bigint
         description: "{{ doc('delay_days') }}"
       - name: is_late
+        data_type: boolean
         description: "{{ doc('is_late') }}"
 
   - name: fct_order_items
@@ -70,103 +95,144 @@ models:
       - unique_combination:
           arguments:
             columns: [order_id, order_item_id]
+    config:
+      contract: {enforced: true}
     columns:
       - name: order_id
+        data_type: varchar
         description: "{{ doc('order_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('fct_orders'), field: order_id}
       - name: order_item_id
+        data_type: bigint
         description: Position of the item within the order (1, 2, ...); with `order_id` it is the key.
       - name: product_id
+        data_type: varchar
         description: "{{ doc('product_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('dim_products'), field: product_id}
       - name: seller_id
+        data_type: varchar
         description: "{{ doc('seller_id') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('dim_sellers'), field: seller_id}
       - name: customer_unique_id
+        data_type: varchar
         description: "{{ doc('customer_unique_id') }}"
       - name: purchased_at
+        data_type: timestamp
         description: "{{ doc('purchased_at') }}"
       - name: purchase_month
+        data_type: date
         description: "{{ doc('purchase_month') }}"
       - name: order_status
+        data_type: varchar
         description: "{{ doc('order_status') }}"
       - name: is_valid
+        data_type: boolean
         description: "{{ doc('is_valid') }}"
       - name: category
+        data_type: varchar
         description: "{{ doc('category') }}"
       - name: price
+        data_type: decimal(12,2)
         description: "{{ doc('price') }}"
         data_tests: [not_null, non_negative]
       - name: freight
+        data_type: decimal(12,2)
         description: "{{ doc('freight') }}"
 
   - name: dim_customers
     description: One row per person, located by their first order.
+    config:
+      contract: {enforced: true}
     columns:
       - name: customer_unique_id
+        data_type: varchar
         description: "{{ doc('customer_unique_id') }}"
         data_tests: [unique, not_null]
       - name: state
+        data_type: varchar
         description: State of the customer's first order.
       - name: first_order_at
+        data_type: timestamp
         description: Timestamp of the person's first order.
       - name: last_order_at
+        data_type: timestamp
         description: Timestamp of the person's latest order.
       - name: valid_orders
+        data_type: bigint
         description: Number of valid (not canceled or unavailable) orders.
         data_tests: [non_negative]
       - name: lifetime_items_value
+        data_type: decimal(38,2)
         description: Sum of item prices over all valid orders in BRL.
       - name: is_repeat_customer
+        data_type: boolean
         description: True when the person has more than one valid order.
 
   - name: dim_products
     description: One row per product with lifetime sales.
+    config:
+      contract: {enforced: true}
     columns:
       - name: product_id
+        data_type: varchar
         description: "{{ doc('product_id') }}"
         data_tests: [unique, not_null]
       - name: category
+        data_type: varchar
         description: "{{ doc('category') }}"
         data_tests: [not_null]
       - name: photos_qty
+        data_type: bigint
         description: "{{ doc('photos_qty') }}"
       - name: weight_g
+        data_type: bigint
         description: "{{ doc('weight_g') }}"
       - name: volume_cm3
+        data_type: bigint
         description: "{{ doc('volume_cm3') }}"
       - name: items_sold
+        data_type: bigint
         description: Units sold in valid orders.
       - name: items_value
+        data_type: decimal(38,2)
         description: Lifetime item revenue of the product in BRL (valid orders).
 
   - name: dim_sellers
     description: One row per seller with lifetime sales and delivery performance.
+    config:
+      contract: {enforced: true}
     columns:
       - name: seller_id
+        data_type: varchar
         description: "{{ doc('seller_id') }}"
         data_tests: [unique, not_null]
       - name: city
+        data_type: varchar
         description: "{{ doc('city') }}"
       - name: state
+        data_type: varchar
         description: State where the seller is registered.
       - name: orders
+        data_type: bigint
         description: Valid orders that included at least one item from this seller.
       - name: items_value
+        data_type: decimal(38,2)
         description: Lifetime item revenue of the seller in BRL (valid orders).
       - name: late_share
+        data_type: double
         description: Share of the seller's valid orders that arrived late (0-1).
         data_tests:
           - between:
               arguments: {min_value: 0, max_value: 1}
       - name: avg_review_score
+        data_type: double
         description: Average review of the seller's valid orders.
