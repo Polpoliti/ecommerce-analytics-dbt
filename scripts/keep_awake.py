@@ -12,8 +12,10 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from typing import TYPE_CHECKING
 
-from playwright.sync_api import Page, sync_playwright
+if TYPE_CHECKING:
+    from playwright.sync_api import Page
 
 logger = logging.getLogger("keep_awake")
 
@@ -29,8 +31,15 @@ def app_loaded(page: Page) -> bool:
 
 
 def visit(page: Page, url: str) -> bool:
-    """Open ``url``, press the wake-up button if shown, and wait for the app to render."""
-    page.goto(url, wait_until="domcontentloaded", timeout=90_000)
+    """Open ``url``, press the wake-up button if shown, and wait for the app to render.
+
+    A page that fails to open counts as not loaded, so the remaining apps are still visited.
+    """
+    try:
+        page.goto(url, wait_until="domcontentloaded", timeout=90_000)
+    except Exception as error:  # any navigation failure means "not loaded"
+        logger.error("%s could not be opened: %s", url, error)
+        return False
     page.wait_for_timeout(5_000)
     button = page.get_by_role("button", name=WAKE_BUTTON)
     if button.count():
@@ -49,6 +58,8 @@ def visit(page: Page, url: str) -> bool:
 
 def main(urls: list[str]) -> int:
     """Visit every URL; exit non-zero if any app failed to load."""
+    from playwright.sync_api import sync_playwright
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     executable = os.environ.get("CHROMIUM_PATH")
     with sync_playwright() as pw:
