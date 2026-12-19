@@ -78,8 +78,9 @@ analysis process used for any product test:
 | 1-day retention | 44.82% | 44.23% | -0.59 pt (-1.24 to +0.06) | 0.10 |
 | Game rounds (median) | 17 | 16 | Mann-Whitney | 0.10 |
 
-Moving the gate later **lowers 7-day retention** by about 4% in relative terms; a bootstrap
-CI (-1.33 to -0.32 pt) agrees with the z-test. **Caveat:** the groups are 44,700 vs. 45,489,
+Moving the gate later **lowers 7-day retention** by about 4% in relative terms (z-test
+p = 0.0016, or 0.005 after Holm correction for the three metrics); a bootstrap CI
+(-1.33 to -0.32 pt) agrees with the z-test. **Caveat:** the groups are 44,700 vs. 45,489,
 a sample ratio mismatch (p = 0.0086). Before acting on it in a real company, the
 assignment and logging would need to be checked; an SRM often means some users were
 dropped unevenly.

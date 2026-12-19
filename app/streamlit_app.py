@@ -274,7 +274,8 @@ with tabs[0]:
     <div class="big">{r7["diff"] * 100:+.2f} pt</div>
     <div class="head">7-day retention when the game gate moves from level 30 to 40</div>
     <div class="body">95% CI {r7["ci_low"] * 100:+.2f} to {r7["ci_high"] * 100:+.2f} points,
-      p = {r7["p_value"]:.4f}. The groups fail the sample-ratio check (p =
+      p = {r7["p_value"]:.4f} ({ab["holm_adjusted_p"]["retention_7"]:.3f} after Holm correction
+      for three metrics). The groups fail the sample-ratio check (p =
       {ab["srm"]["p_value"]:.4f}), so assignment should be audited first.</div>
     <div class="act"><b>Act:</b> keep the gate at level 30.</div>
   </div>
