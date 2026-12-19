@@ -65,6 +65,7 @@ def test_headline_business_numbers_match_the_exports():
         f"Only **{repeat:.1%} of customers ever placed a second order**",
         f"top {half:.0%} of {len(sellers):,} sellers generate half of all revenue",
         f"top {eighty:.0%} generate 80%",
+        f"Delivered orders that have a review ({int(delivery['orders'].sum()):,} orders",
         f"Only **{late_share(delivery, late):.1%} of orders arrive late",
         f"they produce {float(low[late].sum() / low.sum()):.0%} of all 1-2 star reviews",
         f"São Paulo state alone is {states.loc['SP', 'revenue_share']:.0%} of revenue",

@@ -21,6 +21,8 @@ findings and what to do about them:
 
 ### 1. Late delivery is the main driver of bad reviews
 
+*Delivered orders that have a review (95,560 orders, January 2017 to August 2018).*
+
 | Delivered vs. the promised date | Share of orders | Avg review | 1-2 star reviews |
 |---|---:|---:|---:|
 | 10+ days early | 64.1% | 4.32 | 8.9% |
