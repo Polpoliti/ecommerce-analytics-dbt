@@ -40,4 +40,4 @@ jobs:
         run: |
           make export ab
           git diff --exit-code --stat -- reports/ab_results.json
-          uv run python -m pytest tests/test_exports.py tests/test_project_stats.py
+          uv run python -m pytest tests/test_exports.py tests/test_project_stats.py tests/test_independent_recompute.py
