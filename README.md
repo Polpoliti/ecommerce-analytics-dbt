@@ -152,6 +152,8 @@ erDiagram
     }
 ```
 
+![Data model tab of the dashboard](docs/dashboard_data_model.png)
+
 ![dbt lineage graph](docs/dbt_lineage.png)
 
 *Lineage from the dbt docs: sources (green) flow through staging, intermediate and the core
