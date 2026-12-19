@@ -161,3 +161,22 @@ def test_dashboard_shows_the_holm_p_value_with_one_precision():
     ]
     assert holm7, "the dashboard no longer shows the Holm-adjusted p-value"
     assert all(":.3f}" in line for line in holm7), holm7
+
+
+def test_state_delivery_claims_match_the_exports():
+    states = _exports()["state_performance"].set_index("state")
+    rate = states["late_share"]
+    late = states["orders"] * rate
+    excess = (late - states["orders"] * late.sum() / states["orders"].sum()).clip(lower=0)
+    top_two = excess.sort_values(ascending=False).head(2)
+    readme = " ".join(README.split())
+    expected = [
+        f"Janeiro is late on {rate['RJ']:.1%} of orders, against {rate['SP']:.1%} in São Paulo",
+        f"Bahia ({rate['BA']:.1%}) and Ceará ({rate['CE']:.1%}) are late as often",
+        f"Rio de Janeiro and Bahia hold {top_two.sum() / excess.sum():.0%} of the extra late",
+    ]
+    missing = [text for text in expected if text not in readme]
+    assert not missing, f"README is out of date: {missing}"
+    assert list(top_two.index) == ["RJ", "BA"]
+    sp_review = states.loc["SP", "avg_review_score"]
+    assert (states.loc[["RJ", "BA", "CE"], "avg_review_score"] < sp_review).all()

@@ -35,13 +35,15 @@ findings and what to do about them:
 
 ![Delivery and reviews](docs/dashboard_delivery.png)
 
-Only **6.7% of orders arrive late, but they produce 33% of all 1-2 star reviews.** Late
-deliveries are concentrated in a few states: Rio de Janeiro (12.1% late) and Bahia (12.2%)
-against 4.5% in São Paulo, and both review lower. Months with late-delivery spikes (Nov 2017,
+Only **6.7% of orders arrive late, but they produce 33% of all 1-2 star reviews.** Rio de
+Janeiro is late on 12.1% of orders, against 4.5% in São Paulo; in the North-East, Bahia
+(12.2%) and Ceará (13.8%) are late as often, and all three review lower than São Paulo.
+Compared with the national late rate, Rio de Janeiro and Bahia hold 60% of the extra late
+orders. Months with late-delivery spikes (Nov 2017,
 Feb-Mar 2018, when up to 19% of orders were late) are the months the average review dropped.
 
 **Recommendation:** Treat on-time delivery as the top satisfaction KPI. Start with the
-RJ and BA routes, and when a carrier is running late, proactively update the customer's
+Rio de Janeiro and Bahia routes, and when a carrier is running late, proactively update the customer's
 estimate; the review is judged against the promise.
 
 ### 2. Olist is a one-purchase business

@@ -261,6 +261,15 @@ cohorts = load("cohort_retention")
 delivery = load("delivery_reviews")
 categories = load("category_revenue")
 states = load("state_performance")
+STATE_NAMES = {
+    "AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA": "Bahia",
+    "CE": "Ceará", "DF": "the Federal District", "ES": "Espírito Santo", "GO": "Goiás",
+    "MA": "Maranhão", "MG": "Minas Gerais", "MS": "Mato Grosso do Sul", "MT": "Mato Grosso",
+    "PA": "Pará", "PB": "Paraíba", "PE": "Pernambuco", "PI": "Piauí", "PR": "Paraná",
+    "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte", "RO": "Rondônia", "RR": "Roraima",
+    "RS": "Rio Grande do Sul", "SC": "Santa Catarina", "SE": "Sergipe", "SP": "São Paulo",
+    "TO": "Tocantins",
+}  # fmt: skip
 sellers = load("seller_concentration")
 rfm = load("rfm_segments")
 ab = ab_results()
@@ -283,6 +292,13 @@ on_time, late, late_any = (
 )
 low_reviews = delivery["orders"] * delivery["low_review_share"]
 late_share_of_low = float(low_reviews[bucket_no >= 4].sum() / low_reviews.sum())
+
+# Late orders above what the national late rate would predict, per state.
+late_by_state = (states["orders"] * states["late_share"]).set_axis(states["state"])
+national_late_rate = late_by_state.sum() / states["orders"].sum()
+excess_late = (late_by_state - states["orders"].to_numpy() * national_late_rate).clip(lower=0)
+worst_two = excess_late.sort_values(ascending=False).head(2)
+worst_two_share = float(worst_two.sum() / excess_late.sum())
 
 p50 = float(sellers.loc[sellers["cumulative_share"] >= 0.5, "seller_percentile"].iloc[0])
 top_sellers = round(p50 * len(sellers), -1)
@@ -350,8 +366,9 @@ with tabs[0]:
       of orders that arrive late</div>
     <div class="body">Orders 4+ days late average {weighted(late, "avg_review_score"):.1f} stars,
       against {weighted(on_time, "avg_review_score"):.1f} for orders on time.</div>
-    <div class="act"><b>Act:</b> make on-time delivery the top satisfaction KPI; fix the
-      Rio de Janeiro and Bahia routes first.</div>
+    <div class="act"><b>Act:</b> make on-time delivery the top satisfaction KPI; start with
+      {" and ".join(STATE_NAMES.get(s, s) for s in worst_two.index)}, which hold
+      {worst_two_share:.0%} of the late orders above the national rate.</div>
   </div>
   <div class="insight">
     <div class="tag">Retention</div>
