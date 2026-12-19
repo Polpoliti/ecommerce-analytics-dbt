@@ -164,8 +164,8 @@ Each entry records what was decided, the alternatives considered, and why.
 - **Decision:** A singular test asserts that `dim_sellers` and `dim_products` revenue add up
   to the `fct_order_items` total.
 - **Why:** Dimension roll-ups join through orders, and a join at the wrong grain repeats
-  values once per order. An earlier version of `dim_sellers` did exactly that: a review of
-  the core models found its revenue column summing to far more than the order items. It was
+  values once per order. An earlier version of `dim_sellers` did exactly that: its revenue
+  column summed to far more than the order items. It was
   rebuilt with separate CTEs for revenue and for order-level metrics, and the test now
   guards against the same mistake in either dimension. The analytics marts and dashboard
   never read that column, so no reported number changed.
