@@ -21,7 +21,7 @@ LAYERS = {
 
 
 def count_models(dbt_dir: Path = DBT_DIR) -> dict[str, int]:
-    """Number of SQL models in each layer."""
+    """Count the SQL models in each layer."""
     return {layer: len(list((dbt_dir / path).glob("*.sql"))) for layer, path in LAYERS.items()}
 
 
@@ -30,7 +30,7 @@ def _schema_tests(entry: dict) -> int:
 
 
 def count_tests(dbt_dir: Path = DBT_DIR) -> dict[str, int]:
-    """Data tests (generic + singular) and unit tests defined in the project."""
+    """Count the data tests (generic + singular) and unit tests defined in the project."""
     data = len(list((dbt_dir / "tests").glob("*.sql")))
     unit = 0
     for path in (dbt_dir / "models").rglob("*.yml"):
